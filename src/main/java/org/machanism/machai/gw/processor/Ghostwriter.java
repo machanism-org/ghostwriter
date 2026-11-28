@@ -524,6 +524,7 @@ public final class Ghostwriter {
 	 */
 	private static void handleExitCode(int exitCode) {
 		if (exitCode != 0) {
+			UsageStatistics.logUsage();
 			System.exit(exitCode);
 		}
 	}
