@@ -349,7 +349,7 @@ public class ActProcessor extends AIFileProcessor {
 		name = StringUtils.trim(StringUtils.substringBeforeLast(name, EPISODE_DELIMETER));
 
 		if (EXIT_SPECIAL_PROMPT_COMMAND.equals(name)) {
-			throw new EndTaskException("Operation cancelled by user.");
+			throw new EndTaskException();
 		}
 
 		episodes.setName(name);
