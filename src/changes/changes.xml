@@ -3,6 +3,18 @@
           xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
           xsi:schemaLocation="http://maven.apache.org/changes/2.0.0 https://maven.apache.org/xsd/changes-2.0.0.xsd">
   <body>
+    <release version="1.5.0" date="2026-12-03" description="Adds non-interactive act selection and readable JSON output while improving act isolation, termination handling, and logging.">
+      <action dev="dev" type="add">Act Processing: Added an act-name suffix marker that disables interaction for the selected execution.</action>
+      <action dev="dev" type="add">Processor Logging: Added pretty-printing of valid JSON results in processor logs.</action>
+      <action dev="dev" type="fix">Act Processing: Reset act-specific configuration and restored the default model when selecting a new act.</action>
+      <action dev="dev" type="fix">Act Processing: Reported DNS lookup failures during act resolution as act-not-found errors.</action>
+      <action dev="dev" type="fix">Process Termination: Treated intentional termination as control flow and propagated it to the command-line handler to honor the requested exit code.</action>
+      <action dev="dev" type="fix">Act Processing: Ended tasks without displaying a cancellation message when the exit command is selected.</action>
+      <action dev="dev" type="fix">Logging: Reliably applied classpath-based verbose settings while preserving explicit system-property overrides.</action>
+      <action dev="dev" type="fix">Usage Statistics: Recorded multiline act-input usage and enabled usage statistics logging.</action>
+      <action dev="dev" type="fix">CLI Prompts: Added an explicit act-input label and prevented duplicate prompt delimiters.</action>
+      <action dev="dev" type="update">Logging: Displayed full logger names by default and rendered severity labels without brackets.</action>
+    </release>
     <release version="1.4.3" date="2026-11-08" description="Adds commit reporting and project context capabilities while improving guidance, act, logging, and report processing.">
       <action dev="dev" type="add">Commit Processing: Added commit report generation and detailed change analysis requirements.</action>
       <action dev="dev" type="add">Project Context: Added support for global project context.</action>
