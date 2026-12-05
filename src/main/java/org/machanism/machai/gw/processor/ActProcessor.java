@@ -1067,6 +1067,9 @@ public class ActProcessor extends AIFileProcessor {
 					}
 				} catch (EndTaskException e) {
 					String perform = e.getMessage();
+					if (StringUtils.isNotBlank(perform)) {
+						logger.info(AIFileProcessor.LOG_OUTPUT_PREFIX, perform);
+					}
 					addResults(perform);
 					return;
 				}
