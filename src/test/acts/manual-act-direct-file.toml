@@ -1,11 +1,11 @@
 # Manual test act: explicit TOML-file loading and act-level execution settings.
-# Run it by passing this file as the act name, using the project's absolute path:
-# --act <absolute-project-path>\\src\\test\\resources\\acts\\manual-act-direct-file.toml
+# Pass this TOML file's absolute path as the act name (Windows example):
+# --act C:\work\project\src\test\acts\manual-act-direct-file.toml
 # Add a request when desired:
-# --act <absolute-project-path>\\src\\test\\resources\\acts\\manual-act-direct-file.toml "inspect direct loading"
-# Covers: direct absolute-file resolution, the .toml extension check, prompt
-# binding through ${public.prompt}, and [gw] path/exclusion settings. Verify
-# gw.path is resolved from the project root, not from the act file's directory.
+# --act C:\work\project\src\test\acts\manual-act-direct-file.toml "inspect direct loading"
+# Covers: explicit-file resolution, .toml loading, prompt binding through
+# ${public.prompt}, and [gw] path/exclusion settings. gw.path is rooted at the
+# project directory, not the act file's directory. The example path is illustrative.
 description = "Manual workflow for loading an Act directly from a TOML file."
 instructions = '''
 Verify that this Act was loaded from the explicitly supplied TOML file.
@@ -21,7 +21,7 @@ Request: ${public.prompt}
 public.prompt = "Report whether the explicit TOML file was loaded successfully."
 
 [gw]
-path = "glob:src/test/acts"
+path = "glob:src/test/acts/**"
 interactive = false
 threads = 1
 excludes = ["**/target/**"]

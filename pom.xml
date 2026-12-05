@@ -118,10 +118,11 @@
 	section and put this conten to the `description` tag.  -->
 	<description>
 		Machai Ghostwriter is an AI-powered agent for maintaining entire projects,
-		including source code, tests, documentation, website content, configuration,
-		diagrams, and other relevant files. Built on Guidance-Driven Processing
-		(GDP) and Act-Driven Workflows (ADW), it uses embedded guidance and reusable
-		workflows to automate documentation maintenance and structured project
+		working across source code, tests, documentation, website content,
+		configuration, diagrams, and other relevant files rather than only the file
+		open in an editor. Its foundations, Guidance-Driven Processing (GDP) and
+		Act-Driven Workflows (ADW), use embedded, reviewable instructions and reusable
+		workflows to automate documentation maintenance and coordinated project
 		changes while preserving project-specific intent and supporting CI/CD.
 	</description>
 

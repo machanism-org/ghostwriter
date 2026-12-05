@@ -71,6 +71,13 @@ import com.fasterxml.jackson.databind.ObjectMapper;
  * into the overriding value.
  * </p>
  * <p>
+ * Commands use the form {@code act-name[#episode[,episode...]][!] [prompt]},
+ * where the episode selector is optional, {@value #STOP_SYMBOL} stops after
+ * the selected episodes, and the trailing prompt supplies text to the act.
+ * An empty command selects the {@code help} act. An explicit TOML path can be
+ * used instead of an act name when loading an external definition.
+ * </p>
+ * <p>
  * Supported command and configuration markers include:
  * </p>
  * <ul>

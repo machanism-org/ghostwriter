@@ -46,12 +46,13 @@ else (no)
 endif
 
 |#EDF3EC|GuidanceProcessor.processParentFiles|
-:List children with projectLayout.listFiles(projectDir);
+:List project entries recursively with
+projectLayout.listFiles(projectDir);
 if (child list null or empty?) then (yes)
   :Fall back to projectDir.listFiles()
   (immediate children, or an empty list);
 endif
-:Remove module directories and children that do not match();
+:Remove module directories and entries that do not match();
 while (more eligible children?) is (yes)
   :Take next eligible child;
   |#FDF3E7|GuidanceProcessor.processFile|

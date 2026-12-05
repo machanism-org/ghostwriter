@@ -119,8 +119,9 @@ public abstract class AbstractFileProcessor extends ProjectProcessor {
 	}
 
 	/**
-	 * Recursively scans project folders, processing documentation inputs for all
-	 * found modules and files.
+	 * Scans the specified project directory, processes its modules unless
+	 * non-recursive mode is enabled, and then processes files belonging to the
+	 * parent project.
 	 *
 	 * @param projectDir the directory containing the project or module to scan
 	 * @throws IOException           if a subclass encounters an error while reading
@@ -153,9 +154,9 @@ public abstract class AbstractFileProcessor extends ProjectProcessor {
 	 *
 	 * @param projectLayout layout for the parent project directory
 	 * @param modules       relative paths of the modules to process
-	 * @throws IllegalStateException if a module cannot be processed or the calling
-	 *                               thread is interrupted while waiting for a
-	 *                               module
+	 * @throws IllegalStateException if checked module-processing failure occurs,
+	 *                               or the calling thread is interrupted while
+	 *                               waiting for a module
 	 */
 	void processModulesMultiThreaded(ProjectLayout projectLayout, List<String> modules) {
 		ExecutorService executor = Executors.newFixedThreadPool(threads);
@@ -245,10 +246,11 @@ public abstract class AbstractFileProcessor extends ProjectProcessor {
 	 * </p>
 	 * <ol>
 	 * <li>If the {@code file} is {@code null}, returns {@code false}.</li>
+	 * <li>If a scan path is configured but no matcher is configured, returns
+	 * whether {@code file} equals that scan path. This check occurs before the
+	 * project-layout exclusion check.</li>
 	 * <li>If the file is excluded by the project layout, returns
 	 * {@code false}.</li>
-	 * <li>If no matcher is configured, includes only the explicitly configured scan
-	 * path.</li>
 	 * <li>Uses {@code pathMatcher} to check if the relative path matches the
 	 * configured pattern.</li>
 	 * <li>If it does not match and {@code path} is not {@code null}, performs a
@@ -313,7 +315,9 @@ public abstract class AbstractFileProcessor extends ProjectProcessor {
 	}
 
 	/**
-	 * Processes non-module files and directories directly under {@code rootDir}.
+	 * Processes files associated with the parent project represented by the
+	 * supplied layout. Subclasses may override this hook to provide the processing
+	 * behavior.
 	 *
 	 * @param projectLayout project layout
 	 * @throws IOException if a subclass encounters an error while processing parent
@@ -467,7 +471,8 @@ public abstract class AbstractFileProcessor extends ProjectProcessor {
 	}
 
 	/**
-	 * Processes a project layout for documentation gathering.
+	 * Processes files and directories beneath the project directory in the
+	 * supplied layout, skipping entries excluded by that layout.
 	 *
 	 * @param projectLayout layout describing sources, tests, docs, and modules
 	 * @throws IllegalArgumentException if project files cannot be listed or

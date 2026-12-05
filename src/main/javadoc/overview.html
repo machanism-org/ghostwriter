@@ -8,29 +8,28 @@
     <H1>Ghostwriter API</H1>
 
     <P>
-      Ghostwriter is an advanced documentation engine that automatically scans,
-      analyzes, and assembles project documentation using embedded guidance tags
-      and AI-powered synthesis. This API overview describes the
-      <CODE>Ghostwriter</CODE> project and its documentation-processing purpose.
-      It supports all types of project files, including source code,
-      documentation, project site content, and other relevant files.
+      Machai Ghostwriter is an AI-powered agent for maintaining entire projects,
+      working across source code, tests, documentation, website content,
+      configuration, diagrams, and other relevant files rather than only the file
+      open in an editor. Its foundations, Guidance-Driven Processing (GDP) and
+      Act-Driven Workflows (ADW), use embedded, reviewable instructions and
+      reusable workflows to automate documentation maintenance and coordinated
+      project changes while preserving project-specific intent and supporting
+      CI/CD. Ghostwriter supports all types of project files, including source
+      code, documentation, project site content, and other relevant files.
     </P>
 
     <P>
-      The project is organized around a processor layer that discovers project
-      files and workflow context, a reviewer layer that extracts
-      format-specific guidance, and a tools layer that exposes controlled
-      operations to AI-driven workflows. Together these packages provide the
-      behavior described by their package-level API documentation.
-    </P>
-
-    <P>
-      The API provides a project-aware processing pipeline. Processors discover
-      files and workflow context, resolve configuration and prompts, and invoke
-      generative-AI providers. Format-specific reviewers extract embedded
-      guidance, while functional AI tools provide controlled access to project
-      files, commands, web content, reusable Acts, and project-scoped workflow
-      state.
+      The API provides a project-aware processing pipeline. Processors traverse
+      project files and modules, apply path filters and exclusions, resolve
+      configuration and prompts, and invoke a selected generative-AI provider.
+      Guidance processing uses format-specific reviewers to extract embedded
+      instructions; Act processing loads reusable workflows and executes their
+      ordered episodes. Registered functional AI tools give providers controlled
+      access to project files, commands, web content, workflow operations, and
+      shared project context. Automatic guidance discovery depends on a reviewer
+      for the file format, while Act workflows and file tools can address other
+      relevant project artifacts.
     </P>
 
     <H2>Architecture</H2>
@@ -40,64 +39,67 @@
            ALT="Class diagram showing Ghostwriter processors coordinating reviewers and functional AI tools to process project files and workflows.">
     </P>
     <P>
-      The diagram summarizes the principal types and their relationships.
-      Processor classes orchestrate guidance and Act workflows; reviewers supply
-      file-format-specific guidance extraction; and tool providers expose the
-      controlled operations used by those workflows. The processor layer also
-      supplies traversal, configuration, prompt inclusion, provider selection,
-      and ordered episode execution around the project layout. In this design,
-      processors select reviewers for candidate files and register tool
-      providers with the configured AI provider, while reviewers remain focused
-      on format-aware extraction and tools remain scoped to the active project.
+      The diagram summarizes the principal types and their relationships. The
+      processor layer coordinates project traversal, layered configuration,
+      prompt composition, provider selection, guidance processing, and Act
+      execution. In guidance mode, processors select reviewers for candidate
+      files; reviewers apply format-aware recognition and produce localized
+      prompt fragments while preserving project-relative context. In Act mode,
+      processors load and configure workflow definitions, then execute selected
+      episodes with support for repetition and navigation. Tool providers expose
+      controlled operations to the configured AI provider, with project paths
+      and workflow context scoped by the active processing environment.
     </P>
 
     <H2>Packages</H2>
     <DL>
       <DT><A HREF="org/machanism/machai/gw/processor/package-summary.html">org.machanism.machai.gw.processor</A></DT>
       <DD>
-        Provides project-file processors and the command-line workflow. It
-        discovers modules and files, supports recursive traversal and path
-        matching, resolves providers and prompts, expands project-relative or
-        web prompt inclusions, and processes files, folders, modules, and
-        patterns. Guidance processing selects format reviewers and records
-        reports; Act processing loads inherited TOML definitions and executes
-        ordered, selected, repeated, or navigated episodes with workflow
-        metadata.
+        Provides project traversal, provider-backed file processing, inline
+        guidance handling, Act execution, and the command-line entry point. The
+        traversal layer discovers project modules and files, applies path
+        matching and exclusions, and supports bounded concurrent module
+        processing. File processors compose prompts, resolve layered
+        configuration and inclusions, select providers, and supply processing
+        context. Guidance processing discovers reviewers and records reports;
+        Act processing loads built-in or external TOML definitions, supports
+        inheritance, and coordinates ordered, selected, repeated, or navigated
+        episodes.
       </DD>
 
       <DT><A HREF="org/machanism/machai/gw/reviewer/package-summary.html">org.machanism.machai.gw.reviewer</A></DT>
       <DD>
-        Provides the file-format-specific review layer. Its service-provider
-        interface and implementations locate <CODE>@guidance</CODE> instructions
-        in Java, HTML/XML, Markdown, PlantUML, Python, TypeScript, and dedicated
-        guidance text files, then turn them into localized prompt fragments.
-        Reviewers apply each format's comment conventions, preserve project-
-        relative file context, read source content as UTF-8, and return no
-        fragment when relevant guidance is absent.
+        Provides the file-format-specific review layer and its service-provider
+        interface. Built-in reviewers recognize guidance in Java, HTML/XML,
+        Markdown, PlantUML, Python, TypeScript, VBA, and dedicated guidance text
+        files. They apply each format's recognition rules, read source content as
+        UTF-8, and create localized prompt fragments with appropriate file and
+        project-relative context. Reviewers do not traverse projects or submit
+        prompts; a no-match result is generally <CODE>null</CODE>.
       </DD>
 
       <DT><A HREF="org/machanism/machai/gw/tools/package-summary.html">org.machanism.machai.gw.tools</A></DT>
       <DD>
-        Provides the Functional AI Tools and workflow infrastructure used by
-        providers. Tool groups expose controlled file, command, web, Act,
-        guidance, and project-context operations, including file editing,
-        validated patch application, command safety checks, bounded command-log
-        access, asynchronous result polling, and workflow navigation. Prompt
-        templates and tool metadata allow AI-driven workflows to use these
-        operations while project paths and execution context remain controlled.
+        Provides host-side Functional AI Tools and workflow infrastructure for
+        configured providers. Tool providers expose project-scoped file, command,
+        web, Act, guidance, and project-context operations, including validated
+        patch application, command safety checks, bounded command-log access,
+        asynchronous result polling, and workflow navigation. Prompt Templates
+        supply reusable instructions. File paths and execution context remain
+        scoped to the active project and workflow.
       </DD>
     </DL>
 
     <H2>Typical use</H2>
     <P>
-      Use the processor package to run a guidance-driven documentation update or
-      a named Act against a project layout. The processor selects reviewers for
-      candidate files, passes the resulting instructions to the configured AI
-      provider, and registers the appropriate tool providers for the workflow.
-      The tools package supplies project-scoped operations that the provider can
-      invoke, while the reviewers package keeps guidance extraction consistent
-      with each file format. Package-level documentation provides the detailed
-      contracts and relationships for each part of this pipeline.
+      Use the processor package to run a guidance-driven update or a named Act
+      against a project layout. The processor selects reviewers for candidate
+      files, passes extracted instructions or workflow prompts to the configured
+      AI provider, and registers the appropriate tool providers. The tools
+      package supplies project-scoped operations that the provider can invoke,
+      while the reviewers package keeps guidance extraction consistent with each
+      file format. Package-level documentation provides detailed API contracts
+      and relationships for each part of this pipeline.
     </P>
   </BODY>
 </HTML>

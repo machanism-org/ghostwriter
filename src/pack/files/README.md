@@ -17,7 +17,7 @@ Provider availability, authentication, and endpoint behavior are supplied by the
 
 ### Prerequisites
 
-- Java 8 or later. The Maven project sets `maven.compiler.release` to `8`.
+- A Java runtime compatible with the complete delivery pack and selected provider libraries. The Maven project sets `maven.compiler.release` to `8` for Ghostwriter itself; dependencies may require a newer runtime.
 - A reachable GenAI provider/model, valid credentials, and any required endpoint configuration.
 - Read/write access to the project being processed.
 - Either the delivery pack or a source checkout with Maven and access to the dependency repositories.
@@ -77,11 +77,12 @@ These options are defined by `org.machanism.machai.gw.processor.Ghostwriter`. Ex
 | `-h`, `--help` | Print usage, options, and examples, then exit. | Disabled. |
 | `-d`, `--projectDir <path>` | Set the project root used to resolve and scan paths. | `project.dir`; otherwise the current user directory. |
 | `-c`, `--config <file>` | Select the Java properties configuration file. | `gw.properties`; `gw.config` can select another file. Relative paths use the initial project directory. |
+| `-v`, `--verbose` | Apply the bundled verbose logging configuration during startup. | Disabled; normal packaged logging configuration applies. |
 | `-t`, `--threads <n>` | Set the number of concurrent processing threads. | `gw.threads`; otherwise the processor default. Must be a valid positive integer. |
 | `-m`, `--model <provider:model>` | Select the GenAI provider and model. | `gw.model`; otherwise unset. |
 | `-i`, `--instructions [text]` | Set system instructions. Without a value, read them from standard input. | `gw.instructions`; otherwise unset. |
 | `-e`, `--excludes <csv>` | Set comma-separated files, directories, or patterns to skip. | `gw.excludes`; otherwise no configured exclusions. |
-| `-as`, `--acts <path>` | Set the location of predefined Act files; local paths and supported HTTP(S) locations may be used. | `gw.acts`; otherwise the Act processor default. |
+| `-as`, `--acts <locations>` | Set the location(s) of predefined Act files; local directories and HTTP(S) locations are supported. | `gw.acts`; otherwise the Act processor default. |
 | `-a`, `--act [name or prompt]` | Enable Act mode and select an Act or prompt. Without a value, read it from standard input. | Guidance mode unless present. |
 
 ### Configuration properties
@@ -91,7 +92,7 @@ Put these properties in the selected Java properties file. `gw.config` is a Java
 | Property | Description | Default or context |
 |---|---|---|
 | `project.dir` | Base project directory (project root). | Current user directory when absent; overridden by `-d`. |
-| `gw.config` | Java system property naming the configuration file. | `gw.properties` when absent; `-c` takes precedence. |
+| `gw.config` | Java system property naming the configuration file. | `gw.properties` when absent; `-c` takes precedence. Relative paths are based on the initial project directory. |
 | `gw.model` | GenAI provider/model identifier. | Unset unless configured; overridden by `-m`. |
 | `gw.instructions` | Default system instructions. | Unset unless configured; overridden by `-i`. |
 | `gw.excludes` | Comma-separated exclusions. | Unset unless configured; overridden by `-e`. |
@@ -99,8 +100,8 @@ Put these properties in the selected Java properties file. `gw.config` is a Java
 | `gw.act` | Default Act name or prompt read when Act mode is selected. | Unset unless configured; does not itself enable Act mode. |
 | `gw.threads` | Concurrent processing thread count. | Processor default unless configured; overridden by `-t`. |
 | `gw.path` | Default file, directory, glob, or regex scan target. | `.` when absent; positional paths take precedence. |
-| `gw.nonRecursive` | Configuration key defined by the shared Ghostwriter constants for disabling recursive module traversal. | Not read by the `Ghostwriter` CLI entry point shown here; use the processor/version that supports it. |
-| `gw.interactive` | Configuration key defined by the shared constants for interactive command processing. | Not read by the `Ghostwriter` CLI entry point shown here; Act mode is enabled with `-a`/`--act`. |
+| `gw.nonRecursive` | Shared configuration key for disabling recursive module traversal. | Not read or applied by this `Ghostwriter` CLI entry point. |
+| `gw.interactive` | Shared configuration key for interactive command processing. | Not read or applied by this `Ghostwriter` CLI entry point; use `-a`/`--act` to enable Act mode. |
 
 `gw.nonRecursive` and `gw.interactive` are documented for completeness because they are canonical Ghostwriter property names, but this CLI class does not resolve or apply them. They therefore must not be treated as active command-line options for this pack.
 
@@ -177,7 +178,7 @@ A trailing backslash in interactive input continues the value on the next line. 
 - **Configuration not loaded:** check the `-c` path or `-Dgw.config` value. A missing default `gw.properties` is tolerated; an explicitly selected file that cannot be loaded fails startup.
 - **Act not found:** verify `--acts`/`gw.acts` and the requested `--act` value.
 - **Thread errors:** ensure `--threads`/`gw.threads` is a valid positive integer.
-- **Logs and debug output:** lifecycle, configuration, scan, failure, and usage messages use SLF4J and the packaged logging backend. Configure that backend for DEBUG or TRACE for `org.machanism.machai.gw`; enable provider request logging only when safe. The CLI does not define a fixed log-file location.
+- **Logs and debug output:** lifecycle, configuration, scan, failure, and usage messages use SLF4J and the packaged logging backend. Use `-v`/`--verbose` for the bundled verbose logging configuration; for further diagnostics, configure the active backend's logger levels. The CLI does not define a fixed log-file location.
 - **Review changes:** inspect `git diff` or the equivalent before publishing results.
 
 ## Documentation and contact

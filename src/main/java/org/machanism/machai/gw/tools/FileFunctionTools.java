@@ -143,8 +143,9 @@ public class FileFunctionTools implements FunctionTools {
 	 * </p>
 	 *
 	 * @param path       the relative or absolute path of the directory to scan
-	 * @param maxCount   the maximum number of files allowed in the result; throws
-	 *                   an error if exceeded. Must be non-negative.
+	 * @param maxCount   the maximum number of files allowed in the result; an
+	 *                   {@link IllegalArgumentException} is thrown if exceeded.
+	 *                   Must be non-negative.
 	 * @param projectDir the root project directory context
 	 * @return a {@link List} of relative file path strings, or a message string
 	 *         indicating no files were found
@@ -221,7 +222,9 @@ public class FileFunctionTools implements FunctionTools {
 	 * @param dir        directory path relative to {@code projectDir} to start
 	 *                   scanning from
 	 * @param maxCount   maximum number of folders allowed in the result; must be
-	 *                   non-negative
+	 *                   non-negative. An {@link IllegalArgumentException} is
+	 *                   thrown if the number of discovered folders exceeds this
+	 *                   limit.
 	 * @param projectDir project root used to resolve the directory
 	 * @return project-relative folder paths as a list, or a message when none are
 	 *         found
@@ -273,12 +276,14 @@ public class FileFunctionTools implements FunctionTools {
 	 *
 	 * @param filePath    file to create or replace, relative to {@code projectDir}
 	 * @param text        content to write
-	 * @param charsetName character set used to encode the content
+	 * @param charsetName character set used to encode the content; must be a
+	 *                    supported character set name
 	 * @param projectDir  project root used to resolve the file
 	 * @return a success message after the file has been written
 	 * @throws IOException              if the file cannot be created or written
 	 * @throws IllegalArgumentException if the requested path is invalid or outside
-	 *                                  {@code projectDir}
+	 *                                  {@code projectDir}, or if {@code charsetName}
+	 *                                  is not a supported character set
 	 */
 	@Tool(name = "write_file", description = "Write changes to a file on the file system, either by replacing content at specific positions or writing the full content.")
 	public String writeFile(
@@ -342,7 +347,8 @@ public class FileFunctionTools implements FunctionTools {
 	 *
 	 * @param filePath     file to read, relative to {@code projectDir}
 	 * @param charsetName  the name of the requested charset used to decode the file
-	 * @param maxFileSize  the maximum allowed character length of the file content
+	 * @param maxFileSize  the maximum allowed character length of the file content;
+	 *                     should be non-negative
 	 * @param projectDir   project root used to resolve the file
 	 * @param configurator configuration used to substitute variables in the file
 	 *                     path before resolving it
@@ -466,7 +472,8 @@ public class FileFunctionTools implements FunctionTools {
 	 * @param charsetName character set used to read and write the file
 	 * @param projectDir  project root used to resolve the file
 	 * @return a success message, or a failure message containing the underlying
-	 *         error detail; failures are returned as text rather than thrown
+	 *         error detail; failures, including invalid paths, patch errors, and
+	 *         unsupported character sets, are returned as text rather than thrown
 	 */
 	@Tool(name = "apply_patch_to_file", description = "Use this tool to update a part of a file efficiently "
 			+ "by applying a targeted diff patch. Supports two formats:\n"

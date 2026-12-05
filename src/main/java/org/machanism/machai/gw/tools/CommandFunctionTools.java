@@ -115,7 +115,9 @@ public class CommandFunctionTools implements FunctionTools {
 	 *         directory
 	 * @throws ErrorResultException if command execution, output collection, or the
 	 *                              command itself fails
-	 * @throws Exception 
+	 * @throws Exception if command setup or execution fails, the process cannot be
+	 *                    started, output collection fails, or waiting for the
+	 *                    output-reading tasks fails
 	 */
 	@Tool(name = "run_sys_command", description = "Executes a system command for operation system: `${OS_NAME}` while ensuring safe execution.\n"
 			+ "Only explicitly allowed commands can be executed for security reasons.\n"
@@ -339,7 +341,8 @@ public class CommandFunctionTools implements FunctionTools {
 	 * @param output  the {@link LogBuilder} used to capture and report process
 	 *                output
 	 * @param logId   the identifier used for log correlation
-	 * @return a map containing the collected output and related information
+	 * @return the output report produced by {@link LogBuilder#getReport()},
+	 *         including the captured output and its log metadata
 	 * @throws InterruptedException if the current thread is interrupted while
 	 *                              waiting
 	 */
@@ -357,10 +360,11 @@ public class CommandFunctionTools implements FunctionTools {
 	}
 
 	/**
-	 * Resolves a working directory relative to a canonical project directory.
+	 * Resolves a working directory relative to the canonical project directory.
 	 * <p>
 	 * Absolute paths are rejected and attempts to traverse outside the project
-	 * directory are blocked.
+	 * directory are blocked. Canonical path resolution also prevents traversal
+	 * through symbolic links that point outside the project directory.
 	 * </p>
 	 *
 	 * @param projectDir canonical project directory

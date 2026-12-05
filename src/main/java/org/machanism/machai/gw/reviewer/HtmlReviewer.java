@@ -66,9 +66,11 @@ public class HtmlReviewer implements Reviewer {
 	 * the file is reviewable; the extracted comment text is used only for that
 	 * determination because the prompt contains the complete source file.
 	 *
-	 * @param projectDir    the project root directory used to compute a project-relative path for context
+	 * @param projectDir    the project root directory used to compute a
+	 *                      project-relative path for context
 	 * @param guidancesFile the HTML/XML file to analyze
-	 * @return a formatted prompt fragment, or {@code null} when the file does not contain guidance
+	 * @return a formatted prompt fragment, or {@code null} when the file does not
+	 *         contain guidance
 	 * @throws IOException if an error occurs while reading the file
 	 */
 	@Override

@@ -280,7 +280,9 @@ public class ProjectContextFunctionTools implements FunctionTools {
 	 * </p>
 	 *
 	 * @param name       The name of the context variable.
-	 * @param mode       Pop mode, either "LIFO" (default) or "FIFO".
+	 * @param mode       Pop mode. "FIFO" removes the first element; all other values,
+	 *                   including {@code null} and the empty string, use "LIFO" and
+	 *                   remove the last element.
 	 * @param global     Whether to pop from the application-wide context shared
 	 *                   across projects.
 	 * @param projectDir The project directory with which the context variable is

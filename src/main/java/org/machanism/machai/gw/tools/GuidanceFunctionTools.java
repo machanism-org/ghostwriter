@@ -105,8 +105,8 @@ public class GuidanceFunctionTools implements FunctionTools {
 	 *                     path with respect to the current project directory. If an
 	 *                     absolute path is provided, it must be located within the
 	 *                     root project directory. Supported patterns: raw directory
-	 *                     names, glob patterns (e.g., "glob:*.java"), or regex
-	 *                     patterns (e.g., "regex:^.java$"). Default: "glob:*.*"
+	 *                     names, glob patterns (e.g., "glob:**&#47;*.java"), or regex
+	 *                     patterns (e.g., "regex:^.java$"). Default: "glob:**&#47;*.*"
 	 * @param configurator The configuration object used to resolve the configured
 	 *                     model for scanning operations.
 	 * @return A map where each key is a project directory and each value is a list
@@ -211,9 +211,9 @@ public class GuidanceFunctionTools implements FunctionTools {
 	 *                   with respect to the current project directory. If an
 	 *                   absolute path is provided, it must be located within the
 	 *                   root project directory. Supported patterns: raw directory
-	 *                   names, glob patterns (e.g., "glob:**.java"), or regex
-	 *                   patterns (e.g., "regex:^.[^/]+\\.java$"). Default:
-	 *                   "${project_dir}".
+	 *                   names, glob patterns (e.g., "glob:**&#47;*.java"), or regex
+	 *                   patterns (e.g., "regex:^.[^/]+\\.java$"). Default: "."
+	 *                   (the entire project directory).
 	 * @param async      {@code true} to run processing in the background and return
 	 *                   a process identifier immediately; {@code false} to wait for
 	 *                   processing to finish and return its report.

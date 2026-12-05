@@ -22,9 +22,9 @@ System_Ext(providerRuntime, "Process Provider Runtime", "Loads provider implemen
 System_Ext(modelProvider, "GenAI Provider", "External model service that processes prompts and requests registered tool calls.")
 
 Container_Boundary(ghostwriter, "Ghostwriter (Java application)") {
-  Component(cli, "CLI Entry Point", "Ghostwriter", "Parses command-line options, loads configuration, resolves runtime settings, selects a processing mode, and launches project scans.")
-  Component(fileProcessor, "Project Scan Core", "AbstractFileProcessor", "Uses project-layout metadata to traverse files and modules, apply path filters and exclusions, and delegate processing.")
-  Component(aiProcessor, "AI Processing Core", "AIFileProcessor", "Builds project context, resolves local and remote includes and layered settings, registers tools, and manages provider-backed prompts.")
+  Component(cli, "CLI Entry Point", "Ghostwriter", "Parses command-line options, loads configuration, resolves runtime settings, selects Guidance or Act mode, and starts project scans.")
+  Component(fileProcessor, "Project Scan Core", "AbstractFileProcessor", "Uses project-layout metadata to traverse files and modules, apply path filters and exclusions, and delegate matching work to subclasses.")
+  Component(aiProcessor, "AI Processing Core", "AIFileProcessor", "Builds project context, resolves local and remote includes and layered settings, registers function tools, and manages provider-backed prompts.")
   Component(guidanceProcessor, "Guidance Mode", "GuidanceProcessor", "Uses extension-specific reviewers to extract @guidance instructions and sends matching files for processing.")
   Component(actProcessor, "Act Mode", "ActProcessor", "Loads and merges TOML Acts, applies properties, and executes prompts against the project.")
   Component(episodes, "Episode Execution", "Episodes", "Orders and runs Act episodes; supports selection, repeat, and jump behavior.")
@@ -43,8 +43,8 @@ Container_Boundary(ghostwriter, "Ghostwriter (Java application)") {
 
 Rel(user, cli, "Invokes")
 Rel(cli, projectFiles, "Loads configuration properties")
-Rel(cli, guidanceProcessor, "Creates and configures default mode")
-Rel(cli, actProcessor, "Creates and configures selected Act mode")
+Rel(cli, guidanceProcessor, "Creates and configures when Act mode is not selected")
+Rel(cli, actProcessor, "Creates and configures when Act mode is selected")
 Rel(cli, aiProcessor, "Configures scan paths and options; starts scans")
 
 Rel(aiProcessor, fileProcessor, "Inherits scan lifecycle")

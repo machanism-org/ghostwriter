@@ -1,11 +1,13 @@
 # Manual test act: ActProcessor configuration and marker matrix.
-# Run with the custom acts directory configured to this folder:
+# Configure the custom acts directory to this folder before running:
 # --act manual-act-configuration-matrix
 # Run only the second episode and stop normal-order continuation:
 # --act manual-act-configuration-matrix#2!
-# Covers: [default] fallback values, [gw] path/threads/excludes/nonRecursive
-# settings, multiple inputs episodes, episode selection, STOP_SYMBOL, and
-# per-episode front matter. The request placeholder remains runtime-resolved.
+# Covers: [default] fallback values, threads/excludes/nonRecursive ActProcessor
+# settings, multiple input episodes, episode selection, STOP_SYMBOL, and
+# episode front matter. GW path is applied by AIFileProcessor and is deliberately
+# set to src/test/acts to show it resolves from the project root. Keep the request
+# placeholder runtime-resolved.
 description = "Manual workflow for ActProcessor configuration and episode markers."
 instructions = '''
 Inspect the selected test-resource context without changing files.
@@ -15,7 +17,7 @@ inputs = [
 '''---
 enabledTools: org\\.machanism\\..*:read_file
 ---
-Episode 1: verify that the selected files and the configured non-recursive scope are visible.
+Episode 1: verify the files selected by the project-root-relative path and scope.
 Request: ${public.prompt}
 ''',
 '''---
@@ -31,7 +33,7 @@ Request: ${public.prompt}
 public.prompt = "Report the configuration and marker behavior without making edits."
 
 [gw]
-path = "src/acts"
+path = "src/test/acts"
 interactive = false
 threads = 2
 nonRecursive = true

@@ -1,9 +1,10 @@
 # Manual test act: basic command parsing, defaults, and project targeting.
 # Use with: --act manual-act-basics
 # Use with a request: --act manual-act-basics "check the test resources"
-# Use the shorthand equivalent: --act > "check the test resources"
-# Covers: blank-act fallback to help, the > task shorthand, default.public.prompt,
+# Covers when run by its act name: default.public.prompt fallback,
 # public.prompt substitution, [gw] settings, and the normal single-episode path.
+# Command-parsing controls (not this act's own configuration): compare --act help
+# with a blank --act value for help fallback, and --act > "..." for task shorthand.
 description = "Basic manual workflow for ActProcessor configuration and prompt binding."
 instructions = '''
 You are performing a manual ActProcessor verification.
@@ -19,7 +20,7 @@ User request: ${public.prompt}
 public.prompt = "Report the test files available under src/test/acts."
 
 [gw]
-path = "glob:src/test/acts"
+path = "glob:src/test/acts/**"
 interactive = false
 threads = 1
 excludes = ["**/target/**"]
