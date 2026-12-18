@@ -128,6 +128,8 @@ public final class Ghostwriter {
 		RuntimeSettings settings = loadRuntimeSettings(cmd, config, scanner);
 		logStartup(settings.projectDir);
 		execute(scanner, config, cmd, settings);
+
+		System.exit(0);
 	}
 
 	/**
@@ -524,7 +526,6 @@ public final class Ghostwriter {
 	 */
 	private static void handleExitCode(int exitCode) {
 		if (exitCode != 0) {
-			UsageStatistics.logUsage();
 			System.exit(exitCode);
 		}
 	}
@@ -789,6 +790,8 @@ public final class Ghostwriter {
 			throw e;
 		} catch (IllegalArgumentException e) {
 			exitCode = handleProcessingFailure("Error", e);
+		} catch (EndTaskException e) {
+			LOGGER.info(e.getMessage());
 		} catch (Exception e) {
 			exitCode = handleProcessingFailure("Unexpected error", e);
 		} finally {
