@@ -54,17 +54,19 @@ Execute these steps strictly in order.
 
 3. Read history per repository. Run `git -C <repo> log -n 10 --pretty=%s` and follow that repository's own subject style (scope format, language, capitalization, length). If the repository has no commits yet, use the Conventional Commits style (type: subject, English, lowercase after the colon).
 
-4. Analyze the changes in depth. Do this BEFORE grouping or writing any message. Never base a message on file names or `git status` output alone.
-   a. For every modified or deleted file, run `git -C <repo> diff -- <file>` and read the actual hunks. For large diffs, read them in chunks (e.g. `git -C <repo> diff -U5 -- <file>`) rather than skipping them.
-   b. For every untracked file, read its content (limit to the first ~200 lines for very large files and infer the rest from structure).
-   c. MULTI mode only: for modified submodule pointers, run `git -C <repo> diff --submodule=log -- <submodule path>` to see which commits are included.
-   d. If a changed function, class, config key or API is used elsewhere and the effect of the change is unclear, inspect the call sites (`git -C <repo> grep -n "<symbol>"`) to understand the real impact.
-   e. For each change, determine:
+4. Classify files BEFORE reading content, then analyze TEXT changes in depth BEFORE grouping or writing any message. Never base a text-change message on file names or `git status` output alone. Binary files are the explicit exception: record only their paths and change status.
+   a. Identify binary files using metadata only. Run `git -C <repo> diff --no-ext-diff --no-textconv --numstat` and `git -C <repo> diff --cached --no-ext-diff --no-textconv --numstat`; entries with `-` in both line-count columns are binary. Check applicable attributes with `git -C <repo> check-attr diff text -- <files>`; files marked `-diff`, `-text`, or with the `binary` macro are binary. Also treat known binary formats (images, audio, video, archives, fonts, executables, compiled objects, databases, PDF and Office documents) as binary regardless of custom diff drivers. Apply this classification to added, modified, deleted, renamed and untracked files. For untracked files, use attributes and file extensions only; if the format cannot confidently be identified as text, treat it as binary/opaque without opening it.
+   b. NEVER read, decode, preview, dump, hash or otherwise inspect binary file content with tools. Never request binary patches, use `--binary`, force text with `--text`/`-a`, invoke external diff/textconv drivers, or run a content diff over the entire repository. Metadata-only Git commands above are allowed; their internal binary detection is not a request to expose file content. For each binary file, record only its repository-relative path and status (added, modified, deleted or renamed), e.g. `Binary file changed: assets/logo.png (modified)`. Do not infer its contents, purpose or functional effect from its name.
+   c. For each tracked TEXT file, read the actual hunks using `git -C <repo> diff --no-ext-diff --no-textconv -- <file>` and, when staged changes exist, `git -C <repo> diff --cached --no-ext-diff --no-textconv -- <file>`. For large text diffs, read them in chunks rather than skipping them. For each untracked TEXT file, read its content (limit to the first ~200 lines for very large files and infer the rest from structure). Keep all content-reading commands restricted to explicitly classified text paths.
+   d. MULTI mode only: for modified submodule pointers, run `git -C <repo> diff --no-ext-diff --no-textconv --submodule=log -- <submodule path>` to see which commits are included.
+   e. If a changed function, class, config key or API is used elsewhere and the effect of the change is unclear, inspect call sites only in classified text files (`git -C <repo> grep -I -n "<symbol>" -- <text files>`) to understand the real impact. Never search binary files.
+   f. For each TEXT change, determine:
       - WHAT changed: concrete functions, classes, endpoints, config options, UI elements, schemas, dependencies.
       - FUNCTIONAL EFFECT: how the behavior differs for the user, caller or system (new capability, fixed bug and its symptom, changed default, removed feature, performance or security effect, new validation, changed error handling, etc.).
       - WHY (only if evident from the code, comments, tests or naming; never invent motivation).
-   f. Distinguish real functional changes from noise (formatting, renames, import reordering, comment edits). Mention noise only briefly and never present it as a functional change.
-   g. Tests: if tests were added or changed, state which behavior they cover.
+   g. Distinguish real functional text changes from noise (formatting, renames, import reordering, comment edits). Mention noise only briefly and never present it as a functional change.
+   h. Tests: if text tests were added or changed, state which behavior they cover.
+   i. Binary files remain eligible for staging and committing; skipping content analysis does NOT mean skipping the file. Group them with related text changes only when that relationship is supported by text evidence; otherwise use a separate binary-file group.
 
 5. Group changes. Groups are built inside ONE repository only (never mix files from different repositories). Each group must be one logical, self-contained change (one feature, one fix, one refactor), based on the functional analysis from step 4, not on file location. Split unrelated changes inside a single file only if they can be separated by whole files; never use `git add -p` or other interactive commands. Choose the scope: feat, fix, docs, refactor, test, perf, build, chore, etc. In SINGLE mode all groups belong to the root repository.
 
@@ -73,6 +75,7 @@ Execute these steps strictly in order.
    - Body (after exactly ONE blank line following the subject): 2-6 short lines or sentences that describe in detail WHAT was done and the functional effect, naming concrete components (functions, classes, endpoints, config keys). Explain the behavior before vs. after when it is a fix or a change. Mention side effects, breaking changes, new config or migration requirements if present.
    - Body layout: put each sentence on its own line, with NO empty lines between body lines. The only empty line in the whole message is the one between the subject and the body.
    - Forbidden: vague wording ("update code", "fix issues", "improve logic", "various changes", "minor tweaks"), listing file names as the description, claims not supported by the diff.
+   - Binary-file exception: in the body and report, state only `Binary file changed: <path> (<status>)` for each binary/opaque file. For binary-only groups, use a factual subject such as "chore: update binary files" in the repository's style and these status lines as the body; the functional-result requirement, 2-6-line limit and prohibition on listing file names do not apply to these entries. Never claim to have inspected binary content or invent a functional explanation for it.
    - Trivial changes (typo, whitespace, version bump) may have a subject only.
    - Line breaks: NEVER write the two characters backslash+n ("\n") or any other escape sequence inside a commit message. Git and the shell do not interpret them, so they end up literally in the history.
    - Do NOT use several `-m` flags for the body: git inserts an empty line between every `-m`, which creates unwanted blank lines.
@@ -116,7 +119,7 @@ Repository: [path or "root"]
 Group: [Name]
 Files: [List of files]
 Message: [Subject]
-Details: [Body of the commit message: detailed functional description of what was done, one sentence per line, using real line breaks, no empty lines between them, never the literal characters "\n"]
+Details: [Body of the commit message: detailed functional description for text changes; for binary/opaque files, only "Binary file changed: <path> (<status>)" entries. Use real line breaks, no empty lines between them, never the literal characters "\n"]
 
 Skipped: [repository - reason]   (only if something was skipped)
 Verification: [OK or description of mismatch]
