@@ -41,8 +41,8 @@ import org.machanism.machai.process.tools.Tool;
  * <li>{@code read_file} – reads a file as text</li>
  * <li>{@code write_file} – writes a file (creating parent directories as
  * needed)</li>
- * <li>{@code list_files_in_directory} – recursively lists files and
- * directories grouped by type</li>
+ * <li>{@code list_files_in_directory} – recursively lists files and directories
+ * grouped by type</li>
  * <li>{@code get_recursive_file_list} – recursively lists files subject to a
  * maximum result count</li>
  * <li>{@code get_recursive_folder_list} – recursively lists directories subject
@@ -222,9 +222,8 @@ public class FileFunctionTools implements FunctionTools {
 	 * @param dir        directory path relative to {@code projectDir} to start
 	 *                   scanning from
 	 * @param maxCount   maximum number of folders allowed in the result; must be
-	 *                   non-negative. An {@link IllegalArgumentException} is
-	 *                   thrown if the number of discovered folders exceeds this
-	 *                   limit.
+	 *                   non-negative. An {@link IllegalArgumentException} is thrown
+	 *                   if the number of discovered folders exceeds this limit.
 	 * @param projectDir project root used to resolve the directory
 	 * @return project-relative folder paths as a list, or a message when none are
 	 *         found
@@ -282,8 +281,9 @@ public class FileFunctionTools implements FunctionTools {
 	 * @return a success message after the file has been written
 	 * @throws IOException              if the file cannot be created or written
 	 * @throws IllegalArgumentException if the requested path is invalid or outside
-	 *                                  {@code projectDir}, or if {@code charsetName}
-	 *                                  is not a supported character set
+	 *                                  {@code projectDir}, or if
+	 *                                  {@code charsetName} is not a supported
+	 *                                  character set
 	 */
 	@Tool(name = "write_file", description = "Write changes to a file on the file system, either by replacing content at specific positions or writing the full content.")
 	public String writeFile(
@@ -353,10 +353,13 @@ public class FileFunctionTools implements FunctionTools {
 	 * @param configurator configuration used to substitute variables in the file
 	 *                     path before resolving it
 	 * @return the complete file contents as text
-	 * @throws IOException              if the file does not exist, is a directory, cannot be read, or
-	 *                                  {@code charsetName} is not a supported character set
-	 * @throws IllegalArgumentException if the file content length exceeds the allowed {@code maxFileSize} limit,
-	 *                                  or the requested path is invalid or outside {@code projectDir}
+	 * @throws IOException              if the file does not exist, is a directory,
+	 *                                  cannot be read, or {@code charsetName} is
+	 *                                  not a supported character set
+	 * @throws IllegalArgumentException if the file content length exceeds the
+	 *                                  allowed {@code maxFileSize} limit, or the
+	 *                                  requested path is invalid or outside
+	 *                                  {@code projectDir}
 	 */
 	@Tool(name = "read_file", description = "Read the contents of a file from the disk.")
 	public String readFile(@Param(name = "path", description = "The path to the file to be read.") File filePath,
@@ -372,7 +375,8 @@ public class FileFunctionTools implements FunctionTools {
 
 		filePath = getFile(filePath, projectDir);
 		if (!filePath.isFile()) {
-			String detail = filePath.isDirectory() ? "is a directory, not a file" : "does not exist or cannot be accessed";
+			String detail = filePath.isDirectory() ? "is a directory, not a file"
+					: "does not exist or cannot be accessed";
 			throw new IOException(String.format("Failed to read file: '%s' %s.", filePath, detail));
 		}
 		try (FileInputStream io = new FileInputStream(filePath)) {
@@ -382,7 +386,8 @@ public class FileFunctionTools implements FunctionTools {
 		if (result.length() > maxFileSize) {
 			throw new IllegalArgumentException(
 					String.format(
-							"File size exceeds the allowed limit: content length is %d characters, but the maximum allowed limit is %d characters.",
+							"File: `" + filePath.getPath()
+									+ "` size exceeds the allowed limit: content length is %d characters, but the maximum allowed limit is %d characters.",
 							result.length(), maxFileSize));
 		}
 
