@@ -11,6 +11,7 @@ import org.machanism.machai.process.tools.FunctionTools;
 import org.machanism.machai.process.tools.Param;
 import org.machanism.machai.process.tools.SupportedFor;
 import org.machanism.machai.process.tools.Tool;
+import org.machanism.machai.projectlayout.ProjectLayout;
 
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
@@ -34,10 +35,14 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 @SupportedFor(excludes = GuidanceProcessor.class)
 public class ProjectContextFunctionTools implements FunctionTools {
 
-	/** Sentinel project directory used to store context shared across all projects. */
+	/**
+	 * Sentinel project directory used to store context shared across all projects.
+	 */
 	private static final File GLOBAL_CONTEXTE = new File("__global__");
 
-	/** Error text used when a project directory is required but was not supplied. */
+	/**
+	 * Error text used when a project directory is required but was not supplied.
+	 */
 	private static final String PROJECT_DIR_MUST_BE_CONFIGURED_MSG = "projectDir must be configured when 'global' is false";
 
 	/**
@@ -52,6 +57,13 @@ public class ProjectContextFunctionTools implements FunctionTools {
 	 * Prefix shared by status messages that identify a context variable.
 	 */
 	private static final String CONTEXT_VARIABLE_PREFIX = "Context variable '";
+
+	/**
+	 * Internal key used to keep the project layout alongside the context values.
+	 * The layout is deliberately stored as an object rather than serialized: it is
+	 * an application cache entry, not a user-facing context variable.
+	 */
+	private static final String PROJECT_LAYOUT_KEY = ProjectLayout.class.getName();
 
 	/**
 	 * Sets or updates a project context variable to save and share data between
@@ -280,9 +292,9 @@ public class ProjectContextFunctionTools implements FunctionTools {
 	 * </p>
 	 *
 	 * @param name       The name of the context variable.
-	 * @param mode       Pop mode. "FIFO" removes the first element; all other values,
-	 *                   including {@code null} and the empty string, use "LIFO" and
-	 *                   remove the last element.
+	 * @param mode       Pop mode. "FIFO" removes the first element; all other
+	 *                   values, including {@code null} and the empty string, use
+	 *                   "LIFO" and remove the last element.
 	 * @param global     Whether to pop from the application-wide context shared
 	 *                   across projects.
 	 * @param projectDir The project directory with which the context variable is
@@ -346,6 +358,55 @@ public class ProjectContextFunctionTools implements FunctionTools {
 			}
 		} catch (Exception e) {
 			return "Failed to pop context variable: " + e.getMessage();
+		}
+	}
+
+	public static Object get(File projectDir, String name) {
+		if (projectDir == null) {
+			throw new IllegalArgumentException(PROJECT_DIR_MUST_BE_CONFIGURED_MSG);
+		}
+
+		Map<String, Object> context = contextProjectMap.get(projectDir);
+		if (context == null) {
+			throw new IllegalArgumentException("No context found for project: " + projectDir);
+		}
+
+		Object result;
+		synchronized (context) {
+			result = context.get(name);
+		}
+
+		return result;
+	}
+
+	public static ProjectLayout getProjectLayout(File currentDir) {
+		if (currentDir == null) {
+			throw new IllegalArgumentException(PROJECT_DIR_MUST_BE_CONFIGURED_MSG);
+		}
+
+		Map<String, Object> context = contextProjectMap.get(currentDir);
+		if (context == null) {
+			return null;
+		}
+
+		synchronized (context) {
+			Object layout = context.get(PROJECT_LAYOUT_KEY);
+			return layout instanceof ProjectLayout ? (ProjectLayout) layout : null;
+		}
+	}
+
+	public static void setProjectLayout(File projectDir, ProjectLayout projectLayout) {
+		if (projectDir == null) {
+			throw new IllegalArgumentException(PROJECT_DIR_MUST_BE_CONFIGURED_MSG);
+		}
+		if (projectLayout == null) {
+			throw new IllegalArgumentException("projectLayout must not be null");
+		}
+
+		Map<String, Object> context = contextProjectMap.computeIfAbsent(
+				projectDir, key -> new ConcurrentHashMap<>());
+		synchronized (context) {
+			context.put(PROJECT_LAYOUT_KEY, projectLayout);
 		}
 	}
 }

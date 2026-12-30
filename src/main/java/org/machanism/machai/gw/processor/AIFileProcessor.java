@@ -789,8 +789,9 @@ public class AIFileProcessor extends AbstractFileProcessor {
 	 * @see ProjectContextFunctionTools
 	 */
 	private void setProjectLayoutContext(ProjectLayout projectLayout) {
-
 		try {
+			ProjectContextFunctionTools.setProjectLayout(projectLayout.getProjectDir(), projectLayout);
+
 			File projectDir = projectLayout.getProjectDir();
 			String parentId = projectLayout.getParentId();
 			File parentDir = projectDir.getParentFile();

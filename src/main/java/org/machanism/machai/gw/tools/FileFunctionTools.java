@@ -23,6 +23,7 @@ import org.machanism.machai.process.provider.ProcessProvider;
 import org.machanism.machai.process.tools.FunctionTools;
 import org.machanism.machai.process.tools.Param;
 import org.machanism.machai.process.tools.Tool;
+import org.machanism.machai.projectlayout.ProjectLayout;
 
 /*@guidance: >>> ${guidances}/def-class-javadoc.md */
 /**
@@ -122,14 +123,19 @@ public class FileFunctionTools implements FunctionTools {
 	 */
 	private void collectRecursive(File currentDir, File projectDir, List<String> directories, List<String> files) {
 		File[] listFiles = currentDir.listFiles();
+
+		ProjectLayout projectLayout = (ProjectLayout) ProjectContextFunctionTools.getProjectLayout(currentDir);
+
 		if (listFiles != null) {
 			for (File file : listFiles) {
 				String relativePath = getRelativePath(projectDir, file, true);
-				if (file.isDirectory()) {
-					directories.add(relativePath);
-					collectRecursive(file, projectDir, directories, files);
-				} else if (file.isFile()) {
-					files.add(relativePath);
+				if (projectLayout == null || !projectLayout.isExcludedPath(file)) {
+					if (file.isDirectory()) {
+						directories.add(relativePath);
+						collectRecursive(file, projectDir, directories, files);
+					} else if (file.isFile()) {
+						files.add(relativePath);
+					}
 				}
 			}
 		}
