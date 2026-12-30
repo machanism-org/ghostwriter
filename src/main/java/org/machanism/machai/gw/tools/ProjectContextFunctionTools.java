@@ -53,17 +53,13 @@ public class ProjectContextFunctionTools implements FunctionTools {
 	 * locks for compound operations on their values.
 	 */
 	private static final Map<File, Map<String, Object>> contextProjectMap = new ConcurrentHashMap<>();
+
+	private static final Map<File, ProjectLayout> projectLayoutMap = new ConcurrentHashMap<>();
+
 	/**
 	 * Prefix shared by status messages that identify a context variable.
 	 */
 	private static final String CONTEXT_VARIABLE_PREFIX = "Context variable '";
-
-	/**
-	 * Internal key used to keep the project layout alongside the context values.
-	 * The layout is deliberately stored as an object rather than serialized: it is
-	 * an application cache entry, not a user-facing context variable.
-	 */
-	private static final String PROJECT_LAYOUT_KEY = ProjectLayout.class.getName();
 
 	/**
 	 * Sets or updates a project context variable to save and share data between
@@ -379,34 +375,76 @@ public class ProjectContextFunctionTools implements FunctionTools {
 		return result;
 	}
 
+	/**
+	 * Returns the layout associated with a directory.
+	 * <p>
+	 * Directory values are normalized before lookup, so equivalent relative and
+	 * absolute paths address the same layout. If no layout is registered for the
+	 * exact directory, its ancestors are checked. The ancestor lookup is useful
+	 * when a file processor is invoked for a module or another directory below
+	 * the project root.
+	 * </p>
+	 *
+	 * @param currentDir directory for which a layout is required
+	 * @return the registered layout, or {@code null} when no layout is registered
+	 *         for the directory or any of its ancestors
+	 * @throws IllegalArgumentException if {@code currentDir} is {@code null} or
+	 *                                  cannot be normalized
+	 */
 	public static ProjectLayout getProjectLayout(File currentDir) {
-		if (currentDir == null) {
-			throw new IllegalArgumentException(PROJECT_DIR_MUST_BE_CONFIGURED_MSG);
+		File lookupDir = normalizeProjectDirectory(currentDir);
+
+		while (lookupDir != null) {
+			ProjectLayout projectLayout = projectLayoutMap.get(lookupDir);
+			if (projectLayout != null) {
+				return projectLayout;
+			}
+			lookupDir = lookupDir.getParentFile();
 		}
 
-		Map<String, Object> context = contextProjectMap.get(currentDir);
-		if (context == null) {
-			return null;
-		}
-
-		synchronized (context) {
-			Object layout = context.get(PROJECT_LAYOUT_KEY);
-			return layout instanceof ProjectLayout ? (ProjectLayout) layout : null;
-		}
+		return null;
 	}
 
+	/**
+	 * Associates a project layout with a project directory.
+	 * <p>
+	 * The directory is normalized before it is used as a key. Registering another
+	 * layout for the same normalized directory replaces the previous layout.
+	 * Passing a {@code null} layout is not treated as removal; callers must use a
+	 * non-null layout to avoid silently losing a project configuration.
+	 * </p>
+	 *
+	 * @param projectDir root directory of the project represented by the layout
+	 * @param projectLayout layout to associate with the project directory
+	 * @throws IllegalArgumentException if either argument is {@code null} or the
+	 *                                  directory cannot be normalized
+	 */
 	public static void setProjectLayout(File projectDir, ProjectLayout projectLayout) {
-		if (projectDir == null) {
-			throw new IllegalArgumentException(PROJECT_DIR_MUST_BE_CONFIGURED_MSG);
-		}
+		File normalizedProjectDir = normalizeProjectDirectory(projectDir);
 		if (projectLayout == null) {
 			throw new IllegalArgumentException("projectLayout must not be null");
 		}
 
-		Map<String, Object> context = contextProjectMap.computeIfAbsent(
-				projectDir, key -> new ConcurrentHashMap<>());
-		synchronized (context) {
-			context.put(PROJECT_LAYOUT_KEY, projectLayout);
+		projectLayoutMap.put(normalizedProjectDir, projectLayout);
+	}
+
+	/**
+	 * Produces the stable key used by the project-layout registry.
+	 *
+	 * @param projectDir directory to normalize
+	 * @return canonical directory representation
+	 * @throws IllegalArgumentException if {@code projectDir} is {@code null} or
+	 *                                  its canonical path cannot be obtained
+	 */
+	private static File normalizeProjectDirectory(File projectDir) {
+		if (projectDir == null) {
+			throw new IllegalArgumentException(PROJECT_DIR_MUST_BE_CONFIGURED_MSG);
+		}
+
+		try {
+			return projectDir.getCanonicalFile();
+		} catch (java.io.IOException e) {
+			throw new IllegalArgumentException("Unable to normalize project directory: " + projectDir, e);
 		}
 	}
 }
