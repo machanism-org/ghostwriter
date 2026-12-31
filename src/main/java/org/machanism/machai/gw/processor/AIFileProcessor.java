@@ -1246,7 +1246,12 @@ public class AIFileProcessor extends AbstractFileProcessor {
 	}
 
 	/**
-	 * Appends a map's entries to the output with indentation for the given level.
+	 * Appends each map entry to the output, recursively formatting its value at the
+	 * next indentation level.
+	 *
+	 * @param sb    destination buffer for the formatted entries
+	 * @param map   entries to append
+	 * @param level indentation depth to use for each entry
 	 */
 	private static void appendMap(StringBuilder sb, Map<?, ?> map, int level) {
 		String pad = repeat(INDENT, level);
@@ -1307,7 +1312,12 @@ public class AIFileProcessor extends AbstractFileProcessor {
 		return sb.toString();
 	}
 
-	/** Removes trailing whitespace without relying on newer JDK APIs. */
+	/**
+	 * Removes trailing whitespace without relying on newer JDK APIs.
+	 *
+	 * @param s the string to normalize
+	 * @return the string with trailing whitespace removed
+	 */
 	private static String stripTrailing(String s) {
 		return s.replaceAll("\\s+$", "");
 	}

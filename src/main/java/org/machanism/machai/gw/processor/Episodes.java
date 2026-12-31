@@ -261,7 +261,8 @@ public class Episodes {
      *
      * @param requestedEpisodeId current fallback episode index
      * @param exception exception describing the requested move
-     * @return resolved 1-based episode index
+     * @return resolved 1-based episode index, or {@code null} when the move request
+     *         does not specify a destination and the fallback index is {@code null}
      * @throws EpisodeNotFoundException if the requested episode name does not exist
      */
     public Integer getEpisodeId(Integer requestedEpisodeId, MoveToEpisodeException exception) {

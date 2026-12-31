@@ -58,31 +58,33 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 
 /**
  * Processes named action definitions (“acts”) and executes their prompts
- * against a project, a project directory, or matching files by delegating the
- * actual AI interaction to {@link AIFileProcessor}.
+ * against a project, a project directory, or matching files. The actual AI
+ * interaction is delegated to {@link AIFileProcessor}.
  * <p>
  * An act is loaded from a TOML definition. Definitions may be bundled on the
- * classpath under {@value #ACTS_BASENAME_PREFIX}, provided from a configured
- * local/remote act location, or referenced directly as an explicit
- * {@value #TOML_EXTENSION} file. Built-in and custom definitions can be merged,
- * and definitions can inherit another definition through the
- * {@value #BASED_ON_PROPERTY_NAME} property. Inherited string and prompt-list
- * values may use {@value #SUPER_VALUE_PLACEHOLDER} to splice the parent value
- * into the overriding value.
+ * classpath under {@value #ACTS_BASENAME_PREFIX}, loaded from one or more
+ * configured local or HTTP(S) act locations, or referenced directly by an
+ * explicit {@value #TOML_EXTENSION} file path. A definition can declare a
+ * parent through the {@value #BASED_ON_PROPERTY_NAME} property. Inherited
+ * string values and prompt-list entries may use
+ * {@value #SUPER_VALUE_PLACEHOLDER} to insert the corresponding parent value.
  * </p>
  * <p>
  * Commands use the form {@code act-name[#episode[,episode...]][!] [prompt]},
- * where the episode selector is optional, {@value #STOP_SYMBOL} stops after
- * the selected episodes, and the trailing prompt supplies text to the act.
- * An empty command selects the {@code help} act. An explicit TOML path can be
- * used instead of an act name when loading an external definition.
+ * where the episode selector is optional and selects one or more episode
+ * numbers. Adding {@value #STOP_SYMBOL} to that selector stops execution after
+ * the selected episodes instead of continuing in normal episode order. The
+ * optional trailing prompt supplies text to the act. A blank command selects
+ * the {@code help} act. A command beginning with {@value #DEFAULT_TASK_MARKER}
+ * expands to the configured default task act (by default, {@code task}); an
+ * explicit TOML file path may be used in place of an act name.
  * </p>
  * <p>
  * Supported command and configuration markers include:
  * </p>
  * <ul>
- * <li>{@value #DEFAULT_TASK_MARKER} &mdash; shorthand prefix for an ad-hoc
- * {@code task} act command.</li>
+ * <li>{@value #DEFAULT_TASK_MARKER} &mdash; shorthand prefix for the configured
+ * default task act command.</li>
  * <li>{@value #PUBLIC_USER_PROMPT_PROP_NAME} &mdash; property containing the
  * user prompt visible to act templates.</li>
  * <li>{@value #ACT_DEFAULT_PROPS_SECTION_NAME} &mdash; TOML section prefix for
@@ -94,8 +96,8 @@ import com.fasterxml.jackson.databind.ObjectMapper;
  * <li>{@value #STOP_SYMBOL} &mdash; suffix for an episode selection that
  * prevents subsequent normal-order episode execution.</li>
  * <li>{@value #ACTS_BASENAME_PREFIX} and {@value #TOML_EXTENSION} &mdash;
- * classpath location prefix and file extension used for built-in act
- * definitions.</li>
+ * classpath location prefix and extension used for built-in act definitions;
+ * the extension also identifies TOML act files.</li>
  * <li>{@value #BASED_ON_PROPERTY_NAME} &mdash; property name used to declare
  * act inheritance.</li>
  * <li>{@value #SUPER_VALUE_PLACEHOLDER} &mdash; placeholder used in inherited
@@ -110,9 +112,10 @@ import com.fasterxml.jackson.databind.ObjectMapper;
  * </ul>
  * <p>
  * Episode prompts may also declare {@code enabledTools: auto} in YAML front
- * matter. In that mode, a provider selects the applicable tools from the
- * episode context and caches the selection for that act episode. A YAML
- * {@code auto} mapping may supply additional constraints for that selection.
+ * matter. In that mode, a provider selects applicable tools from the episode
+ * context, and the selection is cached for that act episode. A YAML
+ * {@code auto} mapping may supply additional constraints to guide that
+ * selection.
  * </p>
  * <h2>Examples</h2>
  * 

@@ -1,0 +1,30 @@
+# Manual test act: interactive execution mode and terminal controls.
+# Configure src/test/acts as the external acts location, then run:
+# --act manual-act-interactive
+# In the chat session, try ordinary follow-up text, then > to continue to the
+# next episode without new text, >> to accept and finish remaining work in
+# non-interactive mode, or . to end/finalize the session. Run separate sessions
+# for each control so one command does not prevent trying the others.
+# Covers: ActProcessor application of gw.interactive and the multi-episode
+# workflow; terminal command meanings are handled by the interactive processor.
+description = "Manual interactive-mode and episode-control workflow."
+instructions = '''
+This is a manual interactive-mode check. In each episode, briefly confirm the
+current step and wait for the user's next terminal input. Do not modify files.
+'''
+inputs = [
+'''Episode 1: confirm the interactive session started and invite an ordinary
+follow-up message. Preserve the user's request: ${public.prompt}
+''',
+'''Episode 2: report that the next episode was reached. Wait for the user to
+try a session control or provide another follow-up. Request: ${public.prompt}
+'''
+]
+
+[default]
+public.prompt = "Check interactive mode and episode progression."
+
+[gw]
+interactive = true
+threads = 1
+path = "glob:src/test/acts/manual-act-interactive.toml"
