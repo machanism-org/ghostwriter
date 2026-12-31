@@ -392,7 +392,7 @@ public class FileFunctionTools implements FunctionTools {
 			@Param(name = "charset", description = "The name of the requested charset.", defaultValue = DEFAULT_CHARSET) String charsetName,
 			@Param(name = "max_file_size", description = "The maximum allowed character length of the file content.", defaultValue = "100000") int maxFileSize,
 			@Param(name = "filter", description = "Optional comma-separated names of content filters, applied in the given order, that remove data not needed for AI processing, reducing the size of the returned content and saving tokens. "
-			        + "Omit it to get the original, unmodified content, for example when you need the exact text to edit or patch the file.", defaultValue = Param.NULL) String filterName,
+					+ "Omit it to get the original, unmodified content, for example when you need the exact text to edit or patch the file.", defaultValue = Param.NULL) String filterName,
 			File projectDir, Configurator configurator)
 			throws IOException {
 		String result;
@@ -412,15 +412,13 @@ public class FileFunctionTools implements FunctionTools {
 		}
 
 		if (filterName != null) {
-		    result = FileDataFilters.apply(filterName, result);
+			result = FileDataFilters.apply(filterName, result);
 		}
 
 		if (result.length() > maxFileSize) {
-			throw new IllegalArgumentException(
-					String.format(
-							"File: `" + filePath.getPath()
-									+ "` size exceeds the allowed limit: content length is %d characters, but the maximum allowed limit is %d characters.",
-							result.length(), maxFileSize));
+			throw new IllegalArgumentException(String.format(
+					"File: `%s` size exceeds the allowed limit: content length is %d characters, but the maximum allowed limit is %d characters.",
+					filePath.getPath(), result.length(), maxFileSize));
 		}
 
 		return result;
