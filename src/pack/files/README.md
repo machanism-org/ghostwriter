@@ -76,13 +76,13 @@ These options are defined by `org.machanism.machai.gw.processor.Ghostwriter`. Ex
 |---|---|---|
 | `-h`, `--help` | Print usage, options, and examples, then exit. | Disabled. |
 | `-d`, `--projectDir <path>` | Set the project root used to resolve and scan paths. | `project.dir`; otherwise the current user directory. |
-| `-c`, `--config <file>` | Select the Java properties configuration file. | `gw.properties`; `gw.config` can select another file. Relative paths use the initial project directory. |
+| `-c`, `--config <file>` | Select a configuration file; a relative path is resolved against the initial project directory, before `--projectDir` is applied. A value ending in `.properties` is loaded as a file; another value is treated as a directory containing `gw.properties`. | `gw.properties`; `-Dgw.config=...` selects an alternate location when `--config` is absent. |
 | `-v`, `--verbose` | Apply the bundled verbose logging configuration during startup. | Disabled; normal packaged logging configuration applies. |
 | `-t`, `--threads <n>` | Set the number of concurrent processing threads. | `gw.threads`; otherwise the processor default. Must be a valid positive integer. |
 | `-m`, `--model <provider:model>` | Select the GenAI provider and model. | `gw.model`; otherwise unset. |
 | `-i`, `--instructions [text]` | Set system instructions. Without a value, read them from standard input. | `gw.instructions`; otherwise unset. |
 | `-e`, `--excludes <csv>` | Set comma-separated files, directories, or patterns to skip. | `gw.excludes`; otherwise no configured exclusions. |
-| `-as`, `--acts <locations>` | Set the location(s) of predefined Act files; local directories and HTTP(S) locations are supported. | `gw.acts`; otherwise the Act processor default. |
+| `-as`, `--acts <locations>` | Set the location of predefined Act files; local directories and HTTP(S) locations are supported. | `gw.acts`; otherwise built-in Acts on the classpath. |
 | `-a`, `--act [name or prompt]` | Enable Act mode and select an Act or prompt. Without a value, read it from standard input. | Guidance mode unless present. |
 
 ### Configuration properties
@@ -92,7 +92,7 @@ Put these properties in the selected Java properties file. `gw.config` is a Java
 | Property | Description | Default or context |
 |---|---|---|
 | `project.dir` | Base project directory (project root). | Current user directory when absent; overridden by `-d`. |
-| `gw.config` | Java system property naming the configuration file. | `gw.properties` when absent; `-c` takes precedence. Relative paths are based on the initial project directory. |
+| `gw.config` | Java system property naming the configuration file or directory (a non-`.properties` value is treated as a directory containing `gw.properties`). | `gw.properties` when absent; `-c` takes precedence. Relative paths are based on the initial project directory. |
 | `gw.model` | GenAI provider/model identifier. | Unset unless configured; overridden by `-m`. |
 | `gw.instructions` | Default system instructions. | Unset unless configured; overridden by `-i`. |
 | `gw.excludes` | Comma-separated exclusions. | Unset unless configured; overridden by `-e`. |

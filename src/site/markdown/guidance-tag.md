@@ -77,7 +77,7 @@ An ordinary `.txt` file is not an inline-guidance file: text files have no comme
 
 The exact comment format matters. Markdown, HTML/XML, ordinary Java, and PlantUML files supply their complete contents when recognized guidance is present. Java's `package-info.java` instead supplies its path for package-level processing. TypeScript, Python, and VBA supply extracted, non-blank instruction text rather than the complete source. `@guidance.txt` is identified by its exact filename rather than by an inline marker and supplies its complete contents. Tags are retained in the source so they can be found in a later run.
 
-For TypeScript and Python, prefer one clear guidance comment: these readers use the first matching line instruction, or the first matching block or triple-quoted instruction if no line instruction is found. VBA uses the first matching line instruction. Keep a line-comment instruction on the same line as the marker; use a supported block form for longer instructions. These readers do not combine separate guidance comments into one instruction.
+For TypeScript and Python, prefer one clear guidance comment: these readers use the first matching line instruction, or try the first matching block or triple-quoted instruction if no line instruction is found. If a matching line instruction is blank, the reader returns no instruction rather than falling back to a block. VBA uses the first matching line instruction. Keep a line-comment instruction on the same line as the marker; use a supported block form for longer instructions. These readers do not combine separate guidance comments into one instruction.
 
 ## Practical usage
 

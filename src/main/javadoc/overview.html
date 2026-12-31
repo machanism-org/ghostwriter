@@ -2,7 +2,7 @@
 <!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.0 Transitional//EN">
 <HTML>
   <HEAD>
-    <TITLE>Ghostwriter API Overview</TITLE>
+    <TITLE>API Overview</TITLE>
   </HEAD>
   <BODY>
     <H1>Ghostwriter API</H1>
@@ -87,6 +87,14 @@
         asynchronous result polling, and workflow navigation. Prompt Templates
         supply reusable instructions. File paths and execution context remain
         scoped to the active project and workflow.
+      </DD>
+
+      <DT><A HREF="org/machanism/machai/gw/tools/filter/package-summary.html">org.machanism.machai.gw.tools.filter</A></DT>
+      <DD>
+        Provides the service-loaded file-data filter SPI and registry for
+        transforming file content before it is supplied to AI processing.
+        Filters are addressed by name, can be composed in order, and include
+        {@code strip_encoded} for removing common encoded or binary payloads.
       </DD>
     </DL>
 

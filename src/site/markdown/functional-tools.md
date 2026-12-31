@@ -117,9 +117,14 @@ Creates or replaces a text file and creates missing parent directories for new f
 **Inputs:** `path` — destination file; `text` — complete content; `charset` — encoding, default `UTF-8`.
 
 ### `read_file`
-Reads a text file under the project root and enforces a maximum returned character length.
+Reads a text file under the project root and enforces a maximum returned character length. Optional content filters are applied in the order provided before the length limit is checked; filtering affects only the returned text, not the file on disk. Use `get_file_filters` to see the available filter names.
 
-**Inputs:** `path` — file to read; `charset` — encoding, default `UTF-8`; `max_file_size` — maximum character count, default `100000`.
+**Inputs:** `path` — file to read; `charset` — encoding, default `UTF-8`; `max_file_size` — maximum returned character count, default `100000`; `filter` — optional comma-separated filter names, applied in order.
+
+### `get_file_filters`
+Lists the names of the content filters available to `read_file`. Use it to discover supported filters before requesting filtered file content.
+
+**Input:** None.
 
 ### `apply_patch_to_file`
 Applies either a standard unified diff or the supported simplified search-and-replace patch to a project file. Use it for focused edits rather than replacing an entire file. It returns a success message when applied, or a text failure message with the error detail when it cannot be applied.
