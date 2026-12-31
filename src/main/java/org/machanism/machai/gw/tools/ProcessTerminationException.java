@@ -23,7 +23,7 @@ public class ProcessTerminationException extends SpecialException {
 	/**
 	 * Creates a termination request with a detail message and exit code.
 	 *
-	 * @param message  message to expose to the host
+	 * @param message  detail message associated with the termination request
 	 * @param exitCode desired process exit code
 	 */
 	public ProcessTerminationException(String message, int exitCode) {
@@ -34,8 +34,8 @@ public class ProcessTerminationException extends SpecialException {
 	/**
 	 * Creates a termination request with a detail message, cause, and exit code.
 	 *
-	 * @param message  message to expose to the host
-	 * @param cause    underlying cause
+	 * @param message  detail message associated with the termination request
+	 * @param cause    underlying cause that prompted the termination request
 	 * @param exitCode desired process exit code
 	 */
 	public ProcessTerminationException(String message, Throwable cause, int exitCode) {

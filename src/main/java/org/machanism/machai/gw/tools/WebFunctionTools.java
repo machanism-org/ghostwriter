@@ -34,7 +34,8 @@ import org.slf4j.LoggerFactory;
 import net.htmlparser.jericho.Source;
 
 /**
- * Provides host-side HTTP retrieval tools for a {@link ProcessProvider} provider.
+ * Provides host-side web retrieval and REST API tools for a
+ * {@link ProcessProvider}.
  *
  * <p>
  * This tool set exposes two main functions:
@@ -358,7 +359,8 @@ public class WebFunctionTools implements FunctionTools {
 	 *                     used.
 	 * @param charsetName  The name of the character set to use when decoding the
 	 *                     response content. Default: UTF-8.
-	 * @param projectDir   The project directory context for file-based URLs.
+	 * @param projectDir   Unused by this HTTP-only REST operation; retained as part
+	 *                     of the tool interface.
 	 * @param configurator The configuration object for property resolution and
 	 *                     header placeholder substitution.
 	 * @return the REST API response, including the status line and response body;
@@ -401,14 +403,17 @@ public class WebFunctionTools implements FunctionTools {
 	}
 
 	/**
-	 * Reads the response stream and returns the full response text.
+	 * Reads the response stream and returns the response text, including the status
+	 * line already present in {@code response}. If no response stream is available,
+	 * returns a response-code summary instead.
 	 *
 	 * @param requestId    correlation id used for logs
 	 * @param charsetName  response decoding charset
 	 * @param connection   open connection
 	 * @param responseCode HTTP response code
 	 * @param response     builder already containing the status line
-	 * @return response text
+	 * @return response text including the status line, or a response-code summary
+	 *         when no stream is available
 	 * @throws IllegalArgumentException if {@code charsetName} does not identify a
 	 *                                  supported character set
 	 * @throws IOException              if reading the response fails

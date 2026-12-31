@@ -45,9 +45,9 @@
  * validated unified or simplified patches through
  * {@link org.machanism.machai.gw.tools.PatchApplier}.</li>
  * <li>{@link org.machanism.machai.gw.tools.WebFunctionTools} retrieves HTTP(S)
- * responses or project-scoped {@code file:} content, supports CSS selection and
- * text rendering, and performs REST requests with headers and Basic
- * authentication.</li>
+ * responses or reads {@code file:} content (resolving relative paths against
+ * the project directory), supports CSS selection and text rendering, and
+ * performs REST requests with headers and Basic authentication.</li>
  * <li>{@link org.machanism.machai.gw.tools.CommandFunctionTools} executes
  * project-bounded operating-system commands, captures bounded output, and
  * provides log paging and regular-expression search. It delegates deny-list
@@ -59,6 +59,17 @@
  * shared by Acts and episodes and are not operating-system environment
  * variables.</li>
  * </ul>
+ * <p>The supporting {@link org.machanism.machai.gw.tools.PatchApplier} applies
+ * unified or simplified text patches, and {@link
+ * org.machanism.machai.gw.tools.LogBuilder} retains bounded command output while
+ * optionally persisting the complete log. {@link
+ * org.machanism.machai.gw.tools.CommandSecurityChecker} applies configured
+ * command deny-list heuristics; it is a safeguard, not a complete shell parser
+ * or a replacement for host-level command allow-lists. File tools canonicalize
+ * and confine file operations to the project root, and command execution
+ * confines its working directory there. Web {@code file:} reads instead resolve
+ * relative paths against the project directory; callers should not assume they
+ * receive the same confinement checks as file tools.</p>
  *
  * <h2>Workflow control and failures</h2>
  * <p>{@link org.machanism.machai.gw.tools.ActSpecFunctionTools} is restricted

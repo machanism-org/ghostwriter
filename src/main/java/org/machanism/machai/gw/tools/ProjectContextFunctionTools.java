@@ -54,6 +54,10 @@ public class ProjectContextFunctionTools implements FunctionTools {
 	 */
 	private static final Map<File, Map<String, Object>> contextProjectMap = new ConcurrentHashMap<>();
 
+	/**
+	 * Thread-safe registry that associates normalized project directories with
+	 * their project layouts.
+	 */
 	private static final Map<File, ProjectLayout> projectLayoutMap = new ConcurrentHashMap<>();
 
 	/**
@@ -357,6 +361,21 @@ public class ProjectContextFunctionTools implements FunctionTools {
 		}
 	}
 
+	/**
+	 * Retrieves a context variable for the specified project directory.
+	 * <p>
+	 * Unlike {@link #getProjectContextVariables(List, boolean, File)}, this
+	 * convenience method returns the value directly rather than wrapping it in a
+	 * map. The project context must already exist.
+	 * </p>
+	 *
+	 * @param projectDir project directory whose context is queried; must not be
+	 *                   {@code null}
+	 * @param name       name of the context variable to retrieve
+	 * @return the stored value, or {@code null} if the named variable is absent
+	 * @throws IllegalArgumentException if {@code projectDir} is {@code null} or no
+	 *                                  context has been created for it
+	 */
 	public static Object get(File projectDir, String name) {
 		if (projectDir == null) {
 			throw new IllegalArgumentException(PROJECT_DIR_MUST_BE_CONFIGURED_MSG);
