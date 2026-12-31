@@ -14,11 +14,14 @@ import java.util.Arrays;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.stream.Collectors;
 
 import org.apache.commons.io.IOUtils;
 import org.machanism.macha.core.commons.configurator.Configurator;
 import org.machanism.macha.core.commons.configurator.Substitutor;
+import org.machanism.machai.gw.tools.filter.FileDataFilters;
+import org.machanism.machai.gw.tools.filter.StripEncoded;
 import org.machanism.machai.process.provider.ProcessProvider;
 import org.machanism.machai.process.tools.FunctionTools;
 import org.machanism.machai.process.tools.Param;
@@ -344,33 +347,53 @@ public class FileFunctionTools implements FunctionTools {
 		return "File written successfully: " + filePath;
 	}
 
+	@Tool(name = "get_file_filters", description = "Get the filter names supported by the read_file tool.")
+	public Set<String> getFileFilters() {
+		return FileDataFilters.names();
+	}
+
 	/**
 	 * Implements {@code read_file}.
 	 *
 	 * <p>
-	 * This AI functional tool reads a file and returns its text content.
+	 * This AI functional tool reads a file and returns its text content, optionally
+	 * passing it through one or more content filters to remove data not needed for
+	 * AI processing.
+	 * </p>
+	 *
+	 * <p>
+	 * Filters are {@code FileDataFilter} implementations discovered through the
+	 * service provider mechanism. They are applied in the order listed, each one
+	 * receiving the output of the previous one. Filtering changes only the returned
+	 * text, not the file on disk.
 	 * </p>
 	 *
 	 * @param filePath     file to read, relative to {@code projectDir}
 	 * @param charsetName  the name of the requested charset used to decode the file
-	 * @param maxFileSize  the maximum allowed character length of the file content;
-	 *                     should be non-negative
+	 * @param maxFileSize  the maximum allowed character length of the returned
+	 *                     content, checked after filtering; should be non-negative
+	 * @param filterName   comma-separated filter names, such as
+	 *                     {@code strip_encoded}; surrounding whitespace and empty
+	 *                     entries are ignored; {@code null} returns the content
+	 *                     unfiltered
 	 * @param projectDir   project root used to resolve the file
 	 * @param configurator configuration used to substitute variables in the file
-	 *                     path before resolving it
-	 * @return the complete file contents as text
+	 *                     path before resolving it; may be {@code null}
+	 * @return the file contents as text, after any requested filters are applied
 	 * @throws IOException              if the file does not exist, is a directory,
 	 *                                  cannot be read, or {@code charsetName} is
 	 *                                  not a supported character set
-	 * @throws IllegalArgumentException if the file content length exceeds the
-	 *                                  allowed {@code maxFileSize} limit, or the
-	 *                                  requested path is invalid or outside
+	 * @throws IllegalArgumentException if a filter name is unknown, the filtered
+	 *                                  content length exceeds {@code maxFileSize},
+	 *                                  or the requested path is invalid or outside
 	 *                                  {@code projectDir}
 	 */
 	@Tool(name = "read_file", description = "Read the contents of a file from the disk.")
 	public String readFile(@Param(name = "path", description = "The path to the file to be read.") File filePath,
 			@Param(name = "charset", description = "The name of the requested charset.", defaultValue = DEFAULT_CHARSET) String charsetName,
 			@Param(name = "max_file_size", description = "The maximum allowed character length of the file content.", defaultValue = "100000") int maxFileSize,
+			@Param(name = "filter", description = "Optional comma-separated names of content filters, applied in the given order, that remove data not needed for AI processing, reducing the size of the returned content and saving tokens. "
+			        + "Omit it to get the original, unmodified content, for example when you need the exact text to edit or patch the file.", defaultValue = Param.NULL) String filterName,
 			File projectDir, Configurator configurator)
 			throws IOException {
 		String result;
@@ -387,6 +410,10 @@ public class FileFunctionTools implements FunctionTools {
 		}
 		try (FileInputStream io = new FileInputStream(filePath)) {
 			result = IOUtils.toString(io, charsetName);
+		}
+
+		if (filterName != null) {
+		    result = FileDataFilters.apply(filterName, result);
 		}
 
 		if (result.length() > maxFileSize) {

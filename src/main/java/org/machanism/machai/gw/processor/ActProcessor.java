@@ -229,7 +229,7 @@ public class ActProcessor extends AIFileProcessor {
 	private static final String HTTPS_PREFIX = "https://";
 
 	/** Optional directory containing external {@code *.toml} act files. */
-	private String actsLocation;
+	private String actsLocation = "acts";
 
 	/** The episodes container managed by this processor. */
 	private Episodes episodes;
