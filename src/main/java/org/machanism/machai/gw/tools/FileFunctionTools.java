@@ -21,7 +21,6 @@ import org.apache.commons.io.IOUtils;
 import org.machanism.macha.core.commons.configurator.Configurator;
 import org.machanism.macha.core.commons.configurator.Substitutor;
 import org.machanism.machai.gw.tools.filter.FileDataFilters;
-import org.machanism.machai.gw.tools.filter.StripEncoded;
 import org.machanism.machai.process.provider.ProcessProvider;
 import org.machanism.machai.process.tools.FunctionTools;
 import org.machanism.machai.process.tools.Param;
