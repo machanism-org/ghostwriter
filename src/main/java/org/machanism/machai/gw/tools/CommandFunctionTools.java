@@ -283,7 +283,9 @@ public class CommandFunctionTools implements FunctionTools {
 	 * @param logId       command log identifier
 	 * @param regexp      Java regular expression used to find matches
 	 * @param charsetName character set used to decode the log
-	 * @return a list of matching text segments and their positions
+	 * @return a list of matching text segments and their positions; each match
+	 *         contains the matched text, zero-based start and end offsets within its
+	 *         line, and a one-based line number
 	 * @throws IOException              if the log cannot be found or read
 	 * @throws IllegalArgumentException if {@code charsetName} is not a supported
 	 *                                  character set or {@code regexp} is invalid

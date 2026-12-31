@@ -50,6 +50,8 @@ import org.machanism.machai.projectlayout.ProjectLayout;
  * maximum result count</li>
  * <li>{@code get_recursive_folder_list} – recursively lists directories subject
  * to a maximum result count</li>
+ * <li>{@code get_file_filters} – lists the filter names supported by
+ * {@code read_file}</li>
  * <li>{@code apply_patch_to_file} – applies a supported patch to a file</li>
  * </ul>
  *
@@ -346,6 +348,12 @@ public class FileFunctionTools implements FunctionTools {
 		return "File written successfully: " + filePath;
 	}
 
+	/**
+	 * Returns the names of the content filters available to {@code read_file}.
+	 *
+	 * @return the set of supported filter names; the returned set is provided by
+	 *         {@link FileDataFilters}
+	 */
 	@Tool(name = "get_file_filters", description = "Get the filter names supported by the read_file tool.")
 	public Set<String> getFileFilters() {
 		return FileDataFilters.names();

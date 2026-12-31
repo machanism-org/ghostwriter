@@ -20,53 +20,50 @@ import org.slf4j.LoggerFactory;
 
 /*@guidance: >>> ${guidances}/def-class-javadoc.md */
 /**
- * Loads and evaluates command deny-list rules used by host-side command
- * execution tools. The rules are loaded once when an instance is constructed
- * and are then reused for each command check.
+ * Loads operating-system-specific command deny-list rules and checks command
+ * strings against them.
  *
  * <p>
- * The checker reads an operating-system-specific rule resource and evaluates
- * input command lines against those rules. If the deny-list configuration
- * property is set, its value replaces the resource contents unless it contains
- * {@link ActProcessor#SUPER_VALUE_PLACEHOLDER}, in which case the placeholder
- * is replaced by the resource contents. Each non-empty, non-comment line of a
- * deny-list file should use one of the following formats:
+ * Rules are loaded once during construction from a classpath resource selected
+ * for the current operating system. The {@code ft.command.denylist}
+ * configuration property, when present, replaces the resource contents except
+ * where it contains {@link ActProcessor#SUPER_VALUE_PLACEHOLDER}; each
+ * occurrence of that placeholder is then replaced with the resource contents.
+ * Non-empty, non-comment rule lines use one of these formats:
  * </p>
  * <ul>
- * <li>{@code REGEX:...} – a Java regular expression; a match anywhere in the
- * command is considered dangerous</li>
- * <li>{@code KEYWORD:...} – a case-insensitive substring match</li>
+ * <li>{@code REGEX:...} — a Java regular expression matched anywhere in the
+ * command string</li>
+ * <li>{@code KEYWORD:...} — a substring searched without regard to case</li>
  * </ul>
  *
  * <p>
- * This class provides a best-effort heuristic check. It should be used in
- * addition to an allow-list and other host security controls. Instances load
- * their rules during construction and are intended to be reused for subsequent
- * command checks.
+ * This class provides a best-effort heuristic, not a complete shell parser or
+ * a substitute for an allow-list and other host security controls. Reuse an
+ * instance to check multiple commands against the same loaded rules.
  * </p>
  *
  * @author Viktor Tovstyi
  */
 public class CommandSecurityChecker {
 	/**
-	 * Configuration property whose value replaces or extends the loaded deny-list.
-	 *
-	 * <p>
-	 * When its value includes {@link ActProcessor#SUPER_VALUE_PLACEHOLDER}, that
-	 * placeholder is replaced with the operating-system-specific default rules.
-	 * </p>
+	 * Name of the configuration property that overrides the loaded deny-list,
+	 * with {@link ActProcessor#SUPER_VALUE_PLACEHOLDER} allowing the default rules
+	 * to be inserted into the configured value.
 	 */
 	private static final String DENYLIST_PROP_NAME = "ft.command.denylist";
 
-	/** Logger used to report deny-list loading diagnostics. */
+	/** Logger used to report deny-list resource loading diagnostics. */
 	private static final Logger logger = LoggerFactory.getLogger(CommandSecurityChecker.class);
 
 	/**
-	 * Compiled regular-expression rules that reject matching command fragments.
+	 * Compiled regular-expression rules, checked in the order they were loaded;
+	 * a matching rule causes the command to be denied.
 	 */
 	private final List<Pattern> denyPatterns = new ArrayList<>();
 	/**
-	 * Case-insensitive keyword rules that reject matching command fragments.
+	 * Keyword rules, checked in the order they were loaded using case-insensitive
+	 * substring matching; a matching keyword causes the command to be denied.
 	 */
 	private final List<String> denyKeywords = new ArrayList<>();
 
@@ -146,8 +143,10 @@ public class CommandSecurityChecker {
 	 * </p>
 	 *
 	 * <p>
-	 * Empty strings and {@code null} values produce no rules and are logged as a
-	 * warning. Existing rules are retained when this method is called again.
+	 * A {@code null} or empty string produces no rules and is logged as a warning.
+	 * Existing rules are retained when this method is called again. A
+	 * {@code KEYWORD:} line with an empty value is retained as an empty keyword,
+	 * which matches every command string.
 	 * </p>
 	 *
 	 * @param rulesString string containing rule definitions, separated by line
