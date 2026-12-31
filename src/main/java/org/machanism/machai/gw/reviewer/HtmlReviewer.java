@@ -61,10 +61,11 @@ public class HtmlReviewer implements Reviewer {
 	/**
 	 * Reviews the given file and returns a formatted prompt fragment when the
 	 * file contains the configured guidance tag in an HTML/XML comment. The
-	 * complete file is read as UTF-8 so that the prompt preserves its source
-	 * content exactly. The first matching guidance comment determines whether
-	 * the file is reviewable; the extracted comment text is used only for that
-	 * determination because the prompt contains the complete source file.
+	 * complete file is decoded as UTF-8, and its decoded content is included in
+	 * the prompt without additional normalization. The first matching guidance
+	 * comment determines whether the file is reviewable; the extracted comment
+	 * text is used only for that determination because the prompt contains the
+	 * complete source file.
 	 *
 	 * @param projectDir    the project root directory used to compute a
 	 *                      project-relative path for context

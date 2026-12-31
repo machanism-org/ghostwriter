@@ -252,15 +252,18 @@ public final class Ghostwriter {
 			String configPath = configFile.getAbsolutePath();
 
 			if (configFileName != null) {
-				LOGGER.info("Configuration: {}", configPath);
+				if (!Strings.CI.endsWith(configFileName, ".properties")) {
+					configPath = new File(configPath, GWConstants.GW_CONFIG_FILE_NAME).getAbsolutePath();
+					LOGGER.info("Configuration: {} (+default)", configPath);
+				} else {
+					LOGGER.info("Configuration: {}", configPath);
+				}
+				config.setConfiguration(configPath);
 			} else if (configFile.exists()) {
 				LOGGER.info("Configuration: {} (default)", configPath);
+				config.setConfiguration(configFile.getAbsolutePath());
 			} else {
 				LOGGER.info("Configuration: {} (default, not found)", configPath);
-			}
-
-			if (configFileName != null || configFile.exists()) {
-				config.setConfiguration(configPath);
 			}
 
 		} catch (RuntimeException e) {
@@ -774,9 +777,9 @@ public final class Ghostwriter {
 	 * @param processor  configured processor
 	 * @param paths      scan directories or patterns to process, in order
 	 * @param projectDir project directory
-	 * @return {@code 0} on success; the termination exception's exit code if
-	 *         processing was explicitly terminated; {@link #EXIT_CODE_ERROR} for
-	 *         any other handled failure
+	 * @return {@code 0} on success or when an end-task request is handled;
+	 *         {@link #EXIT_CODE_ERROR} for any other handled failure
+	 * @throws ProcessTerminationException if processing is explicitly terminated
 	 */
 	private static int processPathectories(AIFileProcessor processor, String[] paths, File projectDir) {
 		int exitCode = 0;
