@@ -57,6 +57,7 @@ Rel(reviewerPlugins, projectFiles, "Reads guidance-bearing files")
 
 Rel(fileProcessor, projectFiles, "Traverses and filters")
 Rel(fileProcessor, projectLayout, "Discovers project structure and modules")
+Rel(aiProcessor, projectLayout, "Uses layout metadata for process context and project paths")
 Rel(aiProcessor, projectFiles, "Resolves file:// includes")
 Rel(aiProcessor, remoteResources, "Resolves remote includes", "HTTP/HTTPS")
 Rel(actProcessor, projectFiles, "Loads local Act definitions")

@@ -1,19 +1,25 @@
-# Manual test act: basic command parsing, defaults, and project targeting.
-# Use with: --act manual-act-basics
-# Use with a request: --act manual-act-basics "check the test resources"
-# Covers when run by its act name: default.public.prompt fallback,
-# public.prompt substitution, [gw] settings, and the normal single-episode path.
-# Command-parsing controls (not this act's own configuration): compare --act help
-# with a blank --act value for help fallback, and --act > "..." for task shorthand.
-description = "Basic manual workflow for ActProcessor configuration and prompt binding."
+# Manual test act: basic command parsing, prompt precedence, and project targeting.
+# Configure this directory as the custom acts location before running:
+# --act manual-act-basics
+# Fallback case: omit request text and observe how default.public.prompt is
+# resolved. Request case: --act manual-act-basics "check the test resources"
+# Covers: setAct command/name and trailing-prompt parsing, configured default
+# handling, request binding, ${public.prompt} substitution, [gw] settings, and
+# the single-prompt episode path. Compare observed and expected behavior.
+# For command-level fallback behavior outside this act, compare a blank act
+# command (help fallback) and --act > "..." (default-task shorthand).
+description = "Basic manual workflow for ActProcessor prompt binding and targeting."
 instructions = '''
 You are performing a manual ActProcessor verification.
-Explain what files were inspected and make no changes unless the user explicitly asks for them.
+Report the exact value received as public.prompt and state whether it came from
+this Act's default, request text, or another source. Compare the observed
+resolution with the documented default-before-request precedence.
+Explain what files were inspected and make no changes.
 '''
 inputs = '''
-# Basic ActProcessor verification
+# Basic ActProcessor prompt-binding verification
 Inspect the selected project context and report the relevant files.
-User request: ${public.prompt}
+Resolved user request: ${public.prompt}
 '''
 
 [default]
