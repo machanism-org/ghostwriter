@@ -31,7 +31,7 @@
 		<![CDATA[
 			<meta name="author" content="Viktor Tovstyi">
 			<meta property="og:title" content="${title}">
-			<meta property="og:image" content="http://machai.machanism.org/ghostwriter/images/machai-ghostwriter-logo.png" />
+			<meta property="og:image" content="https://machai.machanism.org/ghostwriter/images/machai-ghostwriter-logo.png" />
 			<meta property="og:description" content="Ghostwriter is an AI-powered documentation and code review engine that automates the generation and improvement of project documentation, code comments, and technical guides using customizable guidance and GenAI integration." />
 			<meta property="og:url" content="https://machai.machanism.org/ghostwriter/index.html" />
 			<meta property="og:image:width" content="181" />
