@@ -57,8 +57,8 @@ while (more eligible children?) is (yes)
   :Take next eligible child;
   |#FDF3E7|GuidanceProcessor.processFile|
   if (match(file, projectLayout)?) then (yes)
-    :For regular files, look up the Reviewer
-    by file extension;
+    :For regular files, look up a Reviewer
+    by normalized file extension;
     if (Reviewer available?) then (yes)
       :guidance = reviewer.perform(projectDir, file);
       note right
@@ -71,7 +71,7 @@ while (more eligible children?) is (yes)
       or non-regular file);
     endif
 
-    if (guidance found?) then (yes)
+    if (guidance != null?) then (yes)
       :Choose guidance_rules and extracted guidance;
     else (no)
       if (default prompt configured?) then (yes)
@@ -83,15 +83,15 @@ while (more eligible children?) is (yes)
 
     if (guidance or default prompt selected?) then (yes)
       |#EDF7ED|AIFileProcessor / provider|
-      :Use guidance system instructions
+      :Compose guidance system instructions
       (including configured user instructions)
-      and the selected prompts;
+      and selected guidance/default prompt(s);
       :Extract YAML front matter (gw.model,
-      enabledTools); resolve public substitutions
-      and prompt includes; configure tools;
+      enabledTools, interactive mode); resolve public
+      substitutions and prompt includes; configure tools;
       :Send system instructions, getProcessInfo()
       (file path, OS, and non-interactive instruction),
-      and selected prompts to configured GenAI provider;
+      and resolved prompts to configured GenAI provider;
       :Execute provider.perform() (no Act episodes);
       :Return provider output;
 
@@ -111,7 +111,9 @@ if (project directory matches and default prompt configured?) then (yes)
   |#EDF7ED|AIFileProcessor / provider|
   :Process project directory with guidance_rules
   and default prompt using the public process(...) overload;
-  :Return provider output and add a getReport() entry;
+  :Add provider output (or fallback message) to
+  getReport(); folder processing does not increment
+  the processed-file count;
   |#EDF3EC|GuidanceProcessor.processParentFiles|
   :Log nonblank output;
 else (no)
