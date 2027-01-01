@@ -161,14 +161,18 @@ public class FileFunctionTools implements FunctionTools {
 	 *         indicating no files were found
 	 * @throws IOException              if the directory cannot be accessed
 	 * @throws IllegalArgumentException if the number of discovered files exceeds
-	 *                                  {@code maxCount}, or if the requested path
-	 *                                  is invalid or outside {@code projectDir}
+	 *                                  {@code maxCount}, if {@code maxCount} is
+	 *                                  negative, or if the requested path is invalid
+	 *                                  or outside {@code projectDir}
 	 */
 	@Tool(name = "get_recursive_file_list", description = "List files recursively in a directory (includes files in subdirectories).")
 	public Object getRecursiveFiles(
 			@Param(name = "path", description = "Path to the folder to list contents recursively.", defaultValue = "") File path,
 			@Param(name = "max_count", description = "The maximum number of files allowed in the results. Used to prevent overly large context payloads.", defaultValue = "50") int maxCount,
 			File projectDir) throws IOException {
+		if (maxCount < 0) {
+			throw new IllegalArgumentException("maxCount must be non-negative.");
+		}
 
 		File targetDir = getFile(path, projectDir);
 
@@ -239,8 +243,9 @@ public class FileFunctionTools implements FunctionTools {
 	 *         found
 	 * @throws IOException              if the directory cannot be traversed
 	 * @throws IllegalArgumentException if the number of discovered folders exceeds
-	 *                                  {@code maxCount}, or if the requested path
-	 *                                  is invalid or outside {@code projectDir}
+	 *                                  {@code maxCount}, if {@code maxCount} is
+	 *                                  negative, or if the requested path is invalid
+	 *                                  or outside {@code projectDir}
 	 */
 	@Tool(name = "get_recursive_folder_list", description = "Recursively lists only the folder structure (directories) within a directory. Does not include files.")
 	public Object getRecursiveFolders(
@@ -248,6 +253,9 @@ public class FileFunctionTools implements FunctionTools {
 			@Param(name = "max_count", description = "The maximum number of folders allowed in the results. Used to prevent overly large context payloads.", defaultValue = "50") int maxCount,
 			File projectDir)
 			throws IOException {
+		if (maxCount < 0) {
+			throw new IllegalArgumentException("maxCount must be non-negative.");
+		}
 
 		File directory = getFile(dir, projectDir);
 
