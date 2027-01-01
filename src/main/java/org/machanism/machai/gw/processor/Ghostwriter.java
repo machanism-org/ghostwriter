@@ -87,6 +87,7 @@ public final class Ghostwriter {
 	private static final String CONFIG_OPTION = "config";
 	/** Long option name for enabling verbose logging configuration. */
 	private static final String VERBOSE_OPTION = "verbose";
+	/** Long option name for processing only the current project without its modules. */
 	private static final String NON_RECURSIVE_OPTION = "non-recursive";
 	/** Exit code returned for a handled processing failure. */
 	private static final int EXIT_CODE_ERROR = 1;

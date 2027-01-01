@@ -195,6 +195,7 @@ Explicit command-line values take precedence over the corresponding startup conf
 | `-d <dir>`, `--projectDir <dir>` | Set the project root used for scanning and processing. | `project.dir`; otherwise the current working directory (`user.dir`) |
 | `-c <file>`, `--config <file>` | Select a configuration properties file. Relative paths use the initial project directory, before `--projectDir` is applied. | `gw.properties`; `-Dgw.config=...` can select another file when `--config` is absent |
 | `-v`, `--verbose` | Request more detailed logging by setting `org.slf4j.simpleLogger.log.org.machanism.machai` to `info` during configuration initialization. Effective output depends on the logging backend and when it initializes. | Not enabled; existing logging settings apply |
+| `-n`, `--non-recursive` | In Act mode, process only the current project and do not recurse into its modules. This flag does not change Guidance mode. | Not enabled; Act mode recurses into modules |
 | `-t <n>`, `--threads <n>` | Set module-processing concurrency; must be a positive integer. Higher values increase resource and provider use. | `gw.threads`; otherwise serial module processing (internal thread field starts at `0`) |
 | `-m <provider:model>`, `--model <provider:model>` | Select the GenAI provider and model, for example `OpenAI:gpt-5.1`. | `gw.model`, otherwise unset |
 | `-i [text]`, `--instructions [text]` | Set system instructions. When used without text, prompt for the instructions on standard input. | `gw.instructions`, otherwise unset |
@@ -202,7 +203,7 @@ Explicit command-line values take precedence over the corresponding startup conf
 | `-as <list>`, `--acts <list>` | In Act mode, set comma- or space-separated local directories or HTTP(S) base locations for external Act definitions. Relative directories use the project root and must exist. | `gw.acts`; otherwise no external location, with built-in Acts available on the classpath |
 | `-a [name or prompt]`, `--act [name or prompt]` | Enable Act mode and select a named Act or `> task` shorthand; read standard input when supplied without a value. Blank input selects the built-in help Act. | Guidance mode unless this flag is present; `gw.act` alone does not enable Act mode or supply a value to a valueless CLI flag |
 
-These are all ten CLI options; there are no separate CLI flags for LLM request-input logging, non-recursive traversal, or interactive settings. A missing default configuration file is tolerated. An I/O failure loading an explicitly selected file propagates from startup, while runtime configuration exceptions are logged as warnings and startup continues. Because configuration loading precedes applying `--projectDir`, use an explicit configuration path when the file is in a different project directory.
+These are all eleven CLI options; there are no separate CLI flags for LLM request-input logging or interactive settings. A missing default configuration file is tolerated. An I/O failure loading an explicitly selected file propagates from startup, while runtime configuration exceptions are logged as warnings and startup continues. Because configuration loading precedes applying `--projectDir`, use an explicit configuration path when the file is in a different project directory.
 
 ### Example
 

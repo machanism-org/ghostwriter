@@ -39,7 +39,9 @@ public class JavaReviewer implements Reviewer {
 	 * <p>The bundle is loaded using the default locale and must provide the
 	 * {@code java_file} and {@code java_package_info_file} message keys.
 	 * The field is initialized when a reviewer instance is created, so a
-	 * missing bundle prevents construction of the reviewer.
+	 * missing bundle prevents construction of the reviewer. If either required
+	 * message key is absent, processing a matching file fails with a
+	 * {@link java.util.MissingResourceException}.
 	 */
 	private final ResourceBundle promptBundle = ResourceBundle.getBundle("document-prompts");
 
@@ -74,6 +76,8 @@ public class JavaReviewer implements Reviewer {
 	 * @throws IllegalArgumentException if the file contains bytes that are not
 	 *                                  valid UTF-8
 	 * @throws NullPointerException if either argument is {@code null}
+	 * @throws java.util.MissingResourceException if the prompt bundle does not
+	 *         contain the message key required for the matching file
 	 */
 	@Override
 	public String perform(File projectDir, File guidancesFile) throws IOException {

@@ -33,35 +33,34 @@ import org.slf4j.LoggerFactory;
  *  	- GUIDANCE_TAG_NAME
  */
 /**
- * Processes project files that contain inline guidance comments and dispatches
- * the extracted instructions to the configured AI provider.
+ * Scans project files for inline guidance comments and sends the extracted
+ * instructions to the configured AI provider. Files and modules are selected
+ * using the configured scan path; supported file types are handled by
+ * {@link Reviewer} implementations discovered through {@link ServiceLoader}.
+ * When a default prompt is configured, matching files without an explicit
+ * guidance comment can be processed with that prompt instead.
  * <p>
- * The processor scans project files and modules selected by the configured path
- * matcher. For supported file types, it uses {@link Reviewer} implementations
- * discovered through {@link ServiceLoader} to extract mandatory guidance
- * instructions from source comments. If a default prompt is configured,
- * matching files without explicit guidance can still be processed by applying
- * that default prompt.
+ * The supported special marker is {@link #GUIDANCE_TAG_NAME}. A reviewer
+ * recognizes comments containing this marker as mandatory instructions for the
+ * provider. The marker comment is retained in its original source location so
+ * that later scans can find it again. Processing results are available from
+ * {@link #getReport()} as relative file paths and provider messages, and the
+ * number of successfully processed files is available from
+ * {@link #getProcessedFiles()}.
  * </p>
+ * <h2>Usage</h2>
  * <p>
- * Guidance comments are identified by the special marker
- * {@link #GUIDANCE_TAG_NAME}. Reviewers are responsible for preserving marker
- * comments in their original source locations while allowing the provider to
- * update surrounding content. Processing results are collected in
- * {@link #getReport()} as relative file paths and provider messages.
+ * Given a configured {@link Configurator}, project root, and
+ * {@link ProjectLayout}, a scan can be started as follows:
  * </p>
- * <h2>Examples</h2>
- * 
  * <pre>{@code
- * Configurator configurator = ...;
- * GuidanceProcessor processor = new GuidanceProcessor(new File("."), "my-model", configurator);
- * processor.process(projectLayout, new File("src/main/java/App.java"), "Ensure documentation is current.");
+ * GuidanceProcessor processor = new GuidanceProcessor(projectRoot, "my-model", configurator);
+ * processor.scanDocuments(projectRoot, null);
  * List<Map<String, Object>> report = processor.getReport();
  * }</pre>
  * <p>
- * A supported source file may include a guidance block such as:
+ * A supported source file can provide instructions with a comment such as:
  * </p>
- * 
  * <pre>{@code
  * /*
  *  * &#64;guidance: Keep this class documented and ensure examples compile.

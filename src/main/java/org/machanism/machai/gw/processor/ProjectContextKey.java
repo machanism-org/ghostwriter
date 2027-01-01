@@ -2,11 +2,12 @@ package org.machanism.machai.gw.processor;
 
 /*@guidance: >>> ${guidances}/def-class-javadoc.md  */
 /**
- * Represents the context metadata keys used for evaluating and storing project layouts.
+ * Defines the context metadata keys used to evaluate and store project layout information.
  * <p>
- * These keys are utilized as identifiers inside the {@code ProjectContextFunctionTools} 
- * registry to associate project-specific environment and directory information with 
- * a given project directory.
+ * Each constant maps to a stable string identifier used by the
+ * {@code ProjectContextFunctionTools} registry to associate project-specific
+ * environment and directory information with a project directory. Use
+ * {@link #getKey()} to obtain the identifier expected by that registry.
  * </p>
  * 
  * @author Viktor Tovstyi
