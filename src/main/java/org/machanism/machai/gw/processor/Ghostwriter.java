@@ -87,6 +87,7 @@ public final class Ghostwriter {
 	private static final String CONFIG_OPTION = "config";
 	/** Long option name for enabling verbose logging configuration. */
 	private static final String VERBOSE_OPTION = "verbose";
+	private static final String NON_RECURSIVE_OPTION = "non-recursive";
 	/** Exit code returned for a handled processing failure. */
 	private static final int EXIT_CODE_ERROR = 1;
 
@@ -145,6 +146,8 @@ public final class Ghostwriter {
 		options.addOption(new Option("c", CONFIG_OPTION, true,
 				"Specify the path to the configuration file."));
 		options.addOption(new Option("v", VERBOSE_OPTION, false, "Enable verbose output with detailed logging."));
+		options.addOption(new Option("n", NON_RECURSIVE_OPTION, false,
+				"Process only the current project; do not recurse into its modules."));
 		options.addOption(Option.builder("t").longOpt(THREADS_OPTION)
 				.desc("Number of concurrent threads to use for processing (e.g., 4). Higher values can improve "
 						+ "performance on multi-core systems but increase resource and AI provider usage.")
@@ -487,6 +490,7 @@ public final class Ghostwriter {
 			RuntimeSettings settings) {
 		try {
 			AIFileProcessor processor = createProcessor(scanner, config, cmd, settings);
+
 			applyCommonSettings(processor, settings);
 			int exitCode = processPathectories(processor, settings.paths, settings.projectDir);
 
@@ -498,6 +502,7 @@ public final class Ghostwriter {
 						processor.setDefaultPrompt(null);
 						defaultPrompt = promptForValue(scanner, ACT_INPUT_PROMPT);
 						((ActProcessor) processor).setAct(defaultPrompt);
+
 						applyCommonSettings(processor, settings);
 						exitCode = processPathectories(processor, settings.paths, settings.projectDir);
 
@@ -553,6 +558,12 @@ public final class Ghostwriter {
 		ActProcessor actProcessor = createActProcessor(scanner, config, settings);
 		configureActsLocation(cmd, config, actProcessor);
 		configureDefaultAct(cmd, config, scanner, actProcessor);
+
+		if (cmd.hasOption(NON_RECURSIVE_OPTION)) {
+			actProcessor.setNonRecursive(true);
+			LOGGER.info("Non-recursive mode enabled: modules will not be processed.");
+		}
+
 		return actProcessor;
 	}
 
