@@ -90,8 +90,9 @@ import com.fasterxml.jackson.databind.node.ArrayNode;
  * <li>{@link #CONTINUE_SPECIAL_PROMPT_COMMAND}: in interactive mode, entering
  * this command accepts the current provider response and continues without
  * another provider prompt.</li>
- * <li>{@code >>}: in interactive mode, entering this command disables further
- * interactive input and lets processing run to completion.</li>
+ * <li>{@link #NO_INTERACTIVE_SPECIAL_PROMPT_COMMAND}: in interactive mode,
+ * entering this command disables further interactive input and lets processing
+ * run to completion.</li>
  * <li>{@link #ENABLED_TOOLS_PARAM_NAME}: YAML front-matter property used to
  * limit the provider tools enabled for the current prompt.</li>
  * <li>{@link #PUBLIC_PROP_GROUP_NAME}: configuration-property prefix whose

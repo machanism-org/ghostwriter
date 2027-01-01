@@ -102,6 +102,7 @@ public class Episodes {
      * @param selectedEpisodeIds 1-based episode identifiers to execute
      * @throws IllegalArgumentException if any identifier is outside the available
      *                                  episode range
+     * @throws NullPointerException if the list or any identifier in it is {@code null}
      */
     public void setSelectedEpisodes(List<Integer> selectedEpisodeIds) {
         int numberOfEpisodes = episodePrompts.size();

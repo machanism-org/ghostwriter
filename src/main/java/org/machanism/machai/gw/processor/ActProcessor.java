@@ -59,7 +59,9 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 /**
  * Processes named action definitions (“acts”) and executes their prompts
  * against a project, a project directory, or matching files. The actual AI
- * interaction is delegated to {@link AIFileProcessor}.
+ * interaction is delegated to {@link AIFileProcessor}. Acts are read from
+ * TOML definitions, their configuration is applied to the processor, and their
+ * prompts are run as ordered episodes.
  * <p>
  * An act is loaded from a TOML definition. Definitions may be bundled on the
  * classpath under {@value #ACTS_BASENAME_PREFIX}, loaded from one or more
@@ -97,7 +99,8 @@ import com.fasterxml.jackson.databind.ObjectMapper;
  * prevents subsequent normal-order episode execution.</li>
  * <li>{@value #ACTS_BASENAME_PREFIX} and {@value #TOML_EXTENSION} &mdash;
  * classpath location prefix and extension used for built-in act definitions;
- * the extension also identifies TOML act files.</li>
+ * the extension also identifies TOML act files, while explicitly referenced
+ * non-TOML files are treated as prompt content.</li>
  * <li>{@value #BASED_ON_PROPERTY_NAME} &mdash; property name used to declare
  * act inheritance.</li>
  * <li>{@value #SUPER_VALUE_PLACEHOLDER} &mdash; placeholder used in inherited
@@ -110,6 +113,14 @@ import com.fasterxml.jackson.databind.ObjectMapper;
  * remote act-location prefixes; non-URL locations are resolved from the project
  * root.</li>
  * </ul>
+ * <p>
+ * An act may inherit from another act with {@value #BASED_ON_PROPERTY_NAME}.
+ * Child values override or extend inherited values, and
+ * {@value #SUPER_VALUE_PLACEHOLDER} inserts the inherited value in supported
+ * string properties or prompt entries. TOML properties under the
+ * {@value #ACT_DEFAULT_PROPS_SECTION_NAME} section provide fallback values when
+ * the corresponding property is not otherwise set.
+ * </p>
  * <p>
  * Episode prompts may also declare {@code enabledTools: auto} in YAML front
  * matter. In that mode, a provider selects applicable tools from the episode
@@ -133,6 +144,9 @@ import com.fasterxml.jackson.databind.ObjectMapper;
  * // Use external TOML acts from a local directory or HTTPS location.
  * processor.setActsLocation("acts");
  * processor.setAct("custom-review");
+ *
+ * // Load a named TOML definition from the configured acts directory.
+ * processor.setAct("custom-review.toml");
  * </pre>
  */
 public class ActProcessor extends AIFileProcessor {
@@ -319,9 +333,9 @@ public class ActProcessor extends AIFileProcessor {
 	 * @param act the raw command or action string to parse and execute (e.g.,
 	 *            {@code "task run"}, {@code ">add javadoc"},
 	 *            {@code "bindex/java/mvn-project#2! use -DskipTests=true"})
-	 * @throws UnknownHostException
-	 * @throws IOException          if an error occurs while loading the action
-	 *                              definitions from the target storage location
+	 * @throws ActNotFoundException if the requested act definition cannot be
+	 *                              loaded
+	 * @throws UnknownHostException if the act source host cannot be resolved
 	 */
 	public void setAct(String act) throws ActNotFoundException, UnknownHostException {
 
@@ -487,9 +501,8 @@ public class ActProcessor extends AIFileProcessor {
 	 * @param actsLocation optional directory containing user-defined (custom) act
 	 *                     files; may be {@code null}
 	 * @param rootDir      project root used to resolve relative act locations
-	 * @throws UnknownHostException
-	 * @throws IOException          if reading act content fails or the specified
-	 *                              act cannot be found in either location
+	 * @throws ActNotFoundException if the act cannot be loaded or parsed, or an
+	 *                              inherited act cannot be found
 	 */
 	public static void loadAct(String name, Map<String, Object> properties, String actsLocation, File rootDir)
 			throws ActNotFoundException {
@@ -527,7 +540,8 @@ public class ActProcessor extends AIFileProcessor {
 	 * @param properties destination for parsed dotted properties
 	 * @param name       act name (without {@code .toml})
 	 * @return parsed TOML results, or {@code null} when the act is not found
-	 * @throws IOException if the resource cannot be read
+	 * @throws ActNotFoundException if the resource cannot be read or contains
+	 *                              invalid TOML
 	 */
 	public static TomlParseResult tryLoadActFromClasspath(Map<String, Object> properties, String name)
 			throws ActNotFoundException {
