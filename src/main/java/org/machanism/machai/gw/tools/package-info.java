@@ -58,6 +58,13 @@
  * retrieves, pushes, and pops project-scoped workflow state. These values are
  * shared by Acts and episodes and are not operating-system environment
  * variables.</li>
+ * <li>{@link org.machanism.machai.gw.tools.ActSpecFunctionTools} provides
+ * <em>Functional AI Tools</em> for explicit episode navigation and repeating
+ * the current Act episode. Those operations signal control flow by throwing
+ * their respective exceptions rather than returning an ordinary result.</li>
+ * <li>{@link org.machanism.machai.gw.tools.CommandSpecFunctionTools} provides
+ * <em>Functional AI Tools</em> for ending the current task or requesting
+ * application termination in file-processing workflows.</li>
  * </ul>
  * <p>The supporting {@link org.machanism.machai.gw.tools.PatchApplier} applies
  * unified or simplified text patches, and {@link
@@ -70,14 +77,23 @@
  * confines its working directory there. Web {@code file:} reads instead resolve
  * relative paths against the project directory; callers should not assume they
  * receive the same confinement checks as file tools.</p>
+
+ * <p>The {@link org.machanism.machai.gw.tools.filter} subpackage defines the
+ * {@link org.machanism.machai.gw.tools.filter.FileDataFilter} extension
+ * interface and its service-loaded registry,
+ * {@link org.machanism.machai.gw.tools.filter.FileDataFilters}. Filters can be
+ * requested by name when reading files; the built-in
+ * {@link org.machanism.machai.gw.tools.filter.StripEncoded} filter removes
+ * common encoded or binary payloads from returned text. Filtering affects the
+ * content returned to the caller, not the file stored on disk.</p>
  *
  * <h2>Workflow control and failures</h2>
  * <p>{@link org.machanism.machai.gw.tools.ActSpecFunctionTools} is restricted
- * to Act processing and signals episode navigation or repetition through
+ * to Act processing and its <em>Functional AI Tools</em> signal episode navigation or repetition through
  * {@link org.machanism.machai.gw.tools.MoveToEpisodeException} and
  * {@link org.machanism.machai.gw.tools.RepeatEpisodeException}. In contrast,
  * {@link org.machanism.machai.gw.tools.CommandSpecFunctionTools} is restricted
- * to file-processing workflows and signals task completion or application
+ * to file-processing workflows and its <em>Functional AI Tools</em> signal task completion or application
  * termination through {@link org.machanism.machai.process.tools.EndTaskException} and
  * {@link org.machanism.machai.gw.tools.ProcessTerminationException}.
  * {@link org.machanism.machai.gw.tools.DenyException} represents rejection by

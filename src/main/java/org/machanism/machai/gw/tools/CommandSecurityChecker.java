@@ -90,6 +90,9 @@ public class CommandSecurityChecker {
 	 *                                  read
 	 * @throws IllegalArgumentException if no deny-list is defined for the current
 	 *                                  operating system
+	 * @throws java.util.regex.PatternSyntaxException if the selected deny-list
+	 *                                                contains an invalid regular
+	 *                                                expression rule
 	 * @throws NullPointerException     if {@code configurator} is {@code null}
 	 */
 	public CommandSecurityChecker(Configurator configurator) throws IOException {

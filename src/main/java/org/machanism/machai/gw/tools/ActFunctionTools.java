@@ -137,9 +137,10 @@ public class ActFunctionTools implements FunctionTools {
 	 * @param actName      Act name used in completion logging
 	 * @param tempFile     file that receives the serialized result; it is created
 	 *                     if it does not already exist
-	 * @throws IllegalArgumentException If creating the result file, scanning the
-	 *                                  project, or writing the serialized result
-	 *                                  fails.
+	 * @throws IllegalArgumentException If an I/O error occurs while creating the
+	 *                                  result file, scanning the project, or writing
+	 *                                  the serialized result; the I/O error is
+	 *                                  wrapped in this exception.
 	 */
 	private void saveAsyncActResult(ActProcessor actProcessor, File projectDir, String path, String actName,
 			File tempFile) {

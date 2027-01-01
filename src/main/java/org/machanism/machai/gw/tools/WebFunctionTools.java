@@ -81,6 +81,13 @@ import net.htmlparser.jericho.Source;
  */
 public class WebFunctionTools implements FunctionTools {
 
+	/**
+	 * Creates a web-function tool set.
+	 */
+	public WebFunctionTools() {
+		// No instance state is required.
+	}
+
 	/** Default response character set used by the HTTP tools. */
 	private static final String DEFAULT_CHARSET = "UTF-8";
 

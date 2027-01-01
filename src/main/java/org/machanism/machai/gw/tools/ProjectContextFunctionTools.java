@@ -25,9 +25,10 @@ import com.fasterxml.jackson.databind.ObjectMapper;
  * and episodes.
  * </p>
  * <p>
- * Note: This class is fully thread-safe. All compound state checks, mutations,
- * and collection updates are synchronized on the individual project context map
- * instance to prevent race conditions and concurrent modifications.
+ * Context registries are thread-safe, and compound operations on each project
+ * context are synchronized on that context's map. Values returned by the lookup
+ * methods are not defensive copies; callers that receive a mutable list are
+ * responsible for coordinating any subsequent modifications to it.
  * </p>
  *
  * @author Viktor Tovstyi
@@ -83,6 +84,9 @@ public class ProjectContextFunctionTools implements FunctionTools {
 	 * @param projectDir The project directory with which the context variable is
 	 *                   associated; ignored when {@code global} is {@code true}.
 	 * @throws JsonProcessingException If the value cannot be serialized to JSON.
+	 * @throws NullPointerException If {@code global} is {@code false} and
+	 *                              {@code projectDir} or {@code name} is
+	 *                              {@code null}.
 	 */
 	@Tool(name = "put_project_context_variable", description = "Sets or updates a project context variable used exclusively to save and share data between acts and workflow steps. Cannot be used to set environment variables.")
 	public static void putProjectContextVariable(
@@ -121,6 +125,8 @@ public class ProjectContextFunctionTools implements FunctionTools {
 	 *                                                            cannot be
 	 *                                                            serialized to
 	 *                                                            JSON.
+	 * @throws NullPointerException If {@code projectDir} or {@code name} is
+	 *                              {@code null}.
 	 */
 	public static void put(File projectDir, String name, Object value) throws JsonProcessingException {
 		Map<String, Object> context = contextProjectMap.computeIfAbsent(
@@ -149,9 +155,10 @@ public class ProjectContextFunctionTools implements FunctionTools {
 	 * workflow.
 	 * </p>
 	 * <p>
-	 * This method synchronizes on the target project's context map to ensure that
-	 * reading a list-type variable is thread-safe and never yields a
-	 * partially-modified state.
+	 * This method synchronizes on the target project's context map while reading
+	 * the requested values. If a value is a mutable list, the returned map contains
+	 * the original list reference rather than a defensive copy; callers must
+	 * coordinate any later modifications to that list.
 	 * </p>
 	 *
 	 * @param projectDir The project directory with which the context variable is
@@ -161,11 +168,14 @@ public class ProjectContextFunctionTools implements FunctionTools {
 	 * @param global     Whether to retrieve values from the application-wide
 	 *                   context shared across projects.
 	 * @return A map containing an entry for every requested name. Entries whose
-	 *         variables are absent have a {@code null} value.
+	 *         variables are absent have a {@code null} value. Mutable values, such
+	 *         as lists, are returned by reference and are not copied.
 	 * @throws IllegalArgumentException If {@code global} is {@code false} and
 	 *                                  {@code projectDir} is not configured
 	 *                                  ({@code null}), or if no context has been
 	 *                                  created for {@code projectDir}.
+	 * @throws NullPointerException If {@code names} is {@code null} or contains a
+	 *                              {@code null} name.
 	 */
 	@Tool(name = "get_project_context_variables", description = "Retrieves the value of a variable from the project-specific context. Use this to access a named "
 			+ "variable associated with a particular project for act execution or prompt templates.")
@@ -281,8 +291,8 @@ public class ProjectContextFunctionTools implements FunctionTools {
 	 * </ul>
 	 * <p>
 	 * If the list becomes empty after removal, the variable is removed from the
-	 * context. If the list is reduced to a single element, it is converted back to
-	 * a string for simplicity. If the variable does not exist or is of an
+	 * context. If the list is reduced to a single element, it is replaced by its
+	 * remaining value for simplicity. If the variable does not exist or is of an
 	 * unsupported type, an appropriate message is returned. As an AI functional
 	 * tool, it exposes context-value removal to an AI workflow.
 	 * </p>
@@ -372,7 +382,9 @@ public class ProjectContextFunctionTools implements FunctionTools {
 	 * @param projectDir project directory whose context is queried; must not be
 	 *                   {@code null}
 	 * @param name       name of the context variable to retrieve
-	 * @return the stored value, or {@code null} if the named variable is absent
+	 * @return the stored value, or {@code null} if the named variable is absent;
+	 *         mutable values, such as lists, are returned by reference and are not
+	 *         copied
 	 * @throws IllegalArgumentException if {@code projectDir} is {@code null} or no
 	 *                                  context has been created for it
 	 */
