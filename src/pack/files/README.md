@@ -26,8 +26,8 @@ Provider availability, authentication, and endpoint behavior are supplied by the
 ### Use the delivery pack
 
 1. Download the [Ghostwriter CLI pack](https://sourceforge.net/projects/machanism/files/machai/ghostwriter/gw.zip/download).
-2. Extract it to a local directory.
-3. Copy or edit the supplied `gw.properties` file. Ghostwriter loads `gw.properties` by default.
+2. Extract it to a local directory, keeping the bundled libraries and provider plugins together with `gw.jar`.
+3. Copy or edit the supplied `gw.properties` file. Ghostwriter loads `gw.properties` by default when it exists in the project directory.
 4. Configure the provider/model and credentials without committing secrets.
 5. Verify the installation:
 
@@ -66,44 +66,41 @@ java -jar gw.jar <path> [options]
 
 `<path>` may be a relative file or directory, a path inside the project root, a glob such as `glob:**/*.java`, or a regex such as `regex:^.*/[^/]+\\.java$`. Multiple positional paths are accepted. If no path is supplied, Ghostwriter uses `gw.path`, then `.`. Absolute paths must be inside the configured project directory.
 
-There is no separate `--root` option. Use `-d`/`--projectDir` or `project.dir` to set the project root; relative scan paths are resolved against it.
+There is no separate `--root` option. Use `-d`/`--projectDir` or `project.dir` to set the project root; relative scan paths are resolved against it. Command-line settings take precedence over the corresponding properties-file values.
 
 ### Command-line options
 
-These options are defined by `org.machanism.machai.gw.processor.Ghostwriter`. Explicit command-line values take precedence over configuration values.
+These are all options defined by `org.machanism.machai.gw.processor.Ghostwriter`:
 
 | Option | Description | Default or context |
 |---|---|---|
 | `-h`, `--help` | Print usage, options, and examples, then exit. | Disabled. |
-| `-d`, `--projectDir <path>` | Set the project root used to resolve and scan paths. | `project.dir`; otherwise the current user directory. |
-| `-c`, `--config <file>` | Select a configuration file; a relative path is resolved against the initial project directory, before `--projectDir` is applied. A value ending in `.properties` is loaded as a file; another value is treated as a directory containing `gw.properties`. | `gw.properties`; `-Dgw.config=...` selects an alternate location when `--config` is absent. |
+| `-d <path>`, `--projectDir <path>` | Set the project root used to resolve and scan paths. | `project.dir`; otherwise the current user directory. |
+| `-c <file-or-directory>`, `--config <file-or-directory>` | Select a configuration file. A relative value is resolved against the initial project directory, before `--projectDir` is applied. A value ending in `.properties` is loaded as a file; another value is treated as a directory containing `gw.properties`. | `gw.properties`; `-Dgw.config=...` selects an alternate location when `--config` is absent. |
 | `-v`, `--verbose` | Apply the bundled verbose logging configuration during startup. | Disabled; normal packaged logging configuration applies. |
-| `-t`, `--threads <n>` | Set the number of concurrent processing threads. | `gw.threads`; otherwise the processor default. Must be a valid positive integer. |
-| `-m`, `--model <provider:model>` | Select the GenAI provider and model. | `gw.model`; otherwise unset. |
-| `-i`, `--instructions [text]` | Set system instructions. Without a value, read them from standard input. | `gw.instructions`; otherwise unset. |
-| `-e`, `--excludes <csv>` | Set comma-separated files, directories, or patterns to skip. | `gw.excludes`; otherwise no configured exclusions. |
-| `-as`, `--acts <locations>` | Set the location of predefined Act files; local directories and HTTP(S) locations are supported. | `gw.acts`; otherwise built-in Acts on the classpath. |
-| `-a`, `--act [name or prompt]` | Enable Act mode and select an Act or prompt. Without a value, read it from standard input. | Guidance mode unless present. |
+| `-n`, `--non-recursive` | In Act mode, process only the current project and do not recurse into its modules. It has no effect in Guidance mode. | Disabled; Act mode recurses into modules by default. |
+| `-t <n>`, `--threads <n>` | Set the number of concurrent processing threads. The value must be a positive integer. | `gw.threads`; otherwise the processor's default behavior (serial module processing). |
+| `-m <provider:model>`, `--model <provider:model>` | Select the GenAI provider and model. | `gw.model`; otherwise unset. |
+| `-i [text]`, `--instructions [text]` | Set system instructions. Without a value, read them from standard input. | `gw.instructions`; otherwise unset. |
+| `-e <csv>`, `--excludes <csv>` | Set a comma-separated list of paths/patterns to exclude from processing. | `gw.excludes`; otherwise no configured exclusions. |
+| `-as <locations>`, `--acts <locations>` | Set the location of predefined Act files. | `gw.acts`; otherwise built-in Acts on the classpath. |
+| `-a [name or prompt]`, `--act [name or prompt]` | Enable Act mode and select an Act or prompt. Without a value, read it from standard input. | Guidance mode unless present. |
 
 ### Configuration properties
 
-Put these properties in the selected Java properties file. `gw.config` is a Java system property used to select the file, not a normal property loaded from it.
+Put application settings in the selected Java properties file. The `gw.config` key is a Java system-property override used to select the file; it is not a setting read from the properties file. These are the configuration values consumed by the `Ghostwriter` entry point and its processors:
 
 | Property | Description | Default or context |
 |---|---|---|
 | `project.dir` | Base project directory (project root). | Current user directory when absent; overridden by `-d`. |
-| `gw.config` | Java system property naming the configuration file or directory (a non-`.properties` value is treated as a directory containing `gw.properties`). | `gw.properties` when absent; `-c` takes precedence. Relative paths are based on the initial project directory. |
-| `gw.model` | GenAI provider/model identifier. | Unset unless configured; overridden by `-m`. |
+| `gw.model` | GenAI provider/model identifier. | No code-level default; the supplied pack's `gw.properties` selects `CodeMie:gpt-5-2-2025-12-11`. Overridden by `-m`. |
 | `gw.instructions` | Default system instructions. | Unset unless configured; overridden by `-i`. |
-| `gw.excludes` | Comma-separated exclusions. | Unset unless configured; overridden by `-e`. |
-| `gw.acts` | Location of external Act definitions. | Processor default unless configured; overridden by `-as`. |
-| `gw.act` | Default Act name or prompt read when Act mode is selected. | Unset unless configured; does not itself enable Act mode. |
-| `gw.threads` | Concurrent processing thread count. | Processor default unless configured; overridden by `-t`. |
+| `gw.excludes` | Comma-separated paths/patterns to exclude. | Unset unless configured; overridden by `-e`. |
+| `gw.threads` | Concurrent processing thread count; must be a positive integer. | Processor default unless configured; overridden by `-t`. |
 | `gw.path` | Default file, directory, glob, or regex scan target. | `.` when absent; positional paths take precedence. |
-| `gw.nonRecursive` | Shared configuration key for disabling recursive module traversal. | Not read or applied by this `Ghostwriter` CLI entry point. |
-| `gw.interactive` | Shared configuration key for interactive command processing. | Not read or applied by this `Ghostwriter` CLI entry point; use `-a`/`--act` to enable Act mode. |
-
-`gw.nonRecursive` and `gw.interactive` are documented for completeness because they are canonical Ghostwriter property names, but this CLI class does not resolve or apply them. They therefore must not be treated as active command-line options for this pack.
+| `gw.acts` | Location(s) of external Act definitions. | Built-in Acts unless configured; overridden by `-as`. |
+| `gw.act` | Default Act name or prompt. It is used only when Act mode is enabled; setting it alone does not enable Act mode. | Unset unless configured; an explicit `--act` value takes precedence. |
+| `gw.config` (JVM system property) | Selects the configuration file or directory. A non-`.properties` value is treated as a directory containing `gw.properties`. | `gw.properties` when absent; `-c` takes precedence. Relative paths use the initial project directory. |
 
 Example `gw.properties`:
 
@@ -115,6 +112,8 @@ gw.excludes=.git,target,node_modules
 gw.path=src
 gw.instructions=Keep headings consistent and preserve public links.
 ```
+
+The packaged `gw.properties` selects the default CodeMie model and contains commented credential examples. Its optional project, instructions, and exclusion examples can be enabled and customized. If using OpenAI or another OpenAI-compatible provider instead, set `gw.model` (or pass `--model`) to the provider/model identifier expected by the bundled client and configure the corresponding credentials and endpoint.
 
 ### Credentials and system properties
 
@@ -139,7 +138,7 @@ set "GENAI_PASSWORD=your_codemie_password"
 java -Dgw.config=production.properties -jar gw.jar src
 ```
 
-Only `gw.config` is read by `Ghostwriter` as a Java system-property override. The other runtime settings belong in the properties file or on the command line. `gw.nonRecursive` and `gw.interactive` are not consumed by this CLI entry point.
+`gw.config` is the Java system-property override read by this CLI entry point. Other runtime settings are configured in the properties file or with their command-line options. `--config` takes precedence over `-Dgw.config`. The properties file is loaded relative to the initial project directory; set `--config` explicitly if it is not at that location.
 
 ### Unix examples
 
@@ -154,6 +153,9 @@ java -jar gw.jar src --instructions
 
 # Run an Act from a local directory
 java -jar gw.jar . --acts ./src/acts --act "> Summarize the repository"
+
+# Run an Act without recursively processing project modules
+java -jar gw.jar . --act code-doc --non-recursive
 ```
 
 ### Windows examples
@@ -167,15 +169,18 @@ java -jar gw.jar src --instructions
 
 rem Run an Act from a local directory
 java -jar gw.jar . --acts .\acts --act "Summarize the repository"
+
+rem Run an Act without recursively processing project modules
+java -jar gw.jar . --act code-doc --non-recursive
 ```
 
-A trailing backslash in interactive input continues the value on the next line. Run `java -jar gw.jar --help` for the built-in path syntax and examples.
+A trailing backslash in interactive input continues the value on the next line. Run `java -jar gw.jar --help` for the built-in path syntax and examples. The help text prints the complete options list.
 
 ## Troubleshooting and support
 
 - **Authentication or provider errors:** verify the provider/model spelling, credentials, endpoint, network access, account permissions, and quota.
 - **Missing files or unexpected scans:** set `-d` explicitly, verify the positional path or `gw.path`, check glob/regex syntax, and inspect `gw.excludes`. Absolute paths must remain below the project directory.
-- **Configuration not loaded:** check the `-c` path or `-Dgw.config` value. A missing default `gw.properties` is tolerated; an explicitly selected file that cannot be loaded fails startup.
+- **Configuration not loaded:** check the `-c` path or `-Dgw.config` value. A missing default `gw.properties` is tolerated; an explicitly selected file that cannot be loaded fails startup. Configuration paths are resolved from the initial project directory.
 - **Act not found:** verify `--acts`/`gw.acts` and the requested `--act` value.
 - **Thread errors:** ensure `--threads`/`gw.threads` is a valid positive integer.
 - **Logs and debug output:** lifecycle, configuration, scan, failure, and usage messages use SLF4J and the packaged logging backend. Use `-v`/`--verbose` for the bundled verbose logging configuration; for further diagnostics, configure the active backend's logger levels. The CLI does not define a fixed log-file location.
